@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ethereal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--accent:#a789ff;--accent-rgb:167,137,255;--bg-900:#0a0b0c;--bg-800:#0d0e0f;--bg-700:#111213;--bg-600:#141516;--bg-500:#171819;--outline-700:#1b1c1d;--outline-600:#1f2022;--outline-500:#242527;--outline-400:#292a2b;--outline-300:#313335;--text-50:#f4f4f6;--text-100:#dddddf;--text-200:#c7c7ca;--text-300:#b6b6b8;--text-400:#a3a3a4;--text-500:#909093;--text-600:#808083;--text-700:#707073}
+    html{scroll-behavior:smooth}
+    body{font-family:"Inter",sans-serif;min-height:100vh;background:var(--bg-900);color:var(--text-50);overflow-x:hidden;letter-spacing:-.011em;font-feature-settings:"cv11" 1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+    button,input{font-family:inherit}
+    @keyframes bgIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
+        .bg-img{position:fixed;inset:0;z-index:0;background:url("bg-new.webp") center/cover no-repeat;animation:bgIn 1.4s ease both}
+    .bg-img{filter:brightness(.5) saturate(.85) contrast(1.05)}
+    .bg-overlay{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(115% 62% at 50% 42%,rgba(8,14,24,.42) 20%,rgba(8,14,24,.18) 55%,rgba(8,14,24,0) 100%),linear-gradient(180deg,rgba(6,8,12,.25) 0%,rgba(6,8,12,.05) 32%,rgba(10,11,12,.72) 82%,#0a0b0c 100%)}
+    .particles{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+    .p{position:absolute;border-radius:50%;animation:floatUp linear infinite}
+    @keyframes floatUp{0%{transform:translateY(0) translateX(0) scale(1);opacity:0}8%{opacity:1}92%{opacity:.2}100%{transform:translateY(-110vh) translateX(var(--d)) scale(.2);opacity:0}}
+    @keyframes fadeUp{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+    .page{display:none;position:fixed;inset:0;overflow-y:auto;z-index:10}
+    .page.active{display:block}
+    #profilePage{background:var(--bg-900)}
+
+    /* NAV — floating glass pill (catlavan style) */
+    nav{position:fixed;top:26px;left:0;right:0;margin:0 auto;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:14px;width:calc(100% - 32px);max-width:820px;height:58px;padding:0 10px 0 20px;background:rgba(10,11,12,.55);-webkit-backdrop-filter:blur(40px) saturate(150%);backdrop-filter:blur(40px) saturate(150%);border:1px solid rgba(255,255,255,.07);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.3);animation:slideDown .6s cubic-bezier(.45,0,.55,1) both}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+    .nav-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16.5px;letter-spacing:-.03em;color:var(--text-50);text-decoration:none;white-space:nowrap}
+    .nav-logo svg{filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),.45));transition:filter .3s}
+    .nav-logo:hover svg{filter:drop-shadow(0 0 16px rgba(var(--accent-rgb),.9))}
+    .logo-vid{width:28px;height:28px;border-radius:8px;object-fit:cover;flex-shrink:0;filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),.45));transition:filter .3s}
+    .auth-brand .logo-vid{width:26px;height:26px}
+    .nav-logo:hover .logo-vid,.auth-brand:hover .logo-vid{filter:drop-shadow(0 0 16px rgba(var(--accent-rgb),.9))}
+    .nav-ava-vid{width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0}
+    .cab-ava{object-fit:cover}
+    .nav-links{display:flex;align-items:center;gap:2px;list-style:none;margin:0 auto}
+    #navProfile{margin:0 0 0 auto}
+    .nav-links a{display:inline-flex;align-items:center;gap:6px;color:var(--text-400);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:10px;transition:color .2s,background .2s;cursor:pointer;white-space:nowrap}
+    .nav-links a:hover{color:var(--text-50);background:rgba(255,255,255,.05)}
+    .nav-links a svg{opacity:.75;flex-shrink:0}
+    .nav-actions{display:flex;align-items:center;gap:8px}
+    .btn-nav{padding:9px 14px;border-radius:11px;font-size:13.5px;font-weight:550;cursor:pointer;transition:all .2s;border:none;line-height:1;white-space:nowrap}
+    .btn-nav-outline{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:var(--text-100)}
+    .btn-nav-outline:hover{background:rgba(255,255,255,.1);color:#fff}
+    .btn-nav-solid{background:var(--text-50);color:var(--bg-900)}
+    .btn-nav-solid:hover{background:#fff}
+    .nav-profile{display:flex;align-items:center;gap:8px;margin-left:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:4px 12px 4px 4px;font-size:13.5px;font-weight:550;cursor:pointer;transition:all .25s}
+    .nav-profile:hover{background:rgba(255,255,255,.1)}
+    .nav-profile img{width:28px;height:28px;border-radius:8px}
+
+    /* HERO — full-viewport scene */
+    .hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:150px 20px 90px;position:relative}
+    .hero-eyebrow{font-size:15px;font-weight:500;color:#fff;margin-bottom:16px;animation:fadeUp .7s .05s both}
+    .hero-title{font-size:clamp(44px,7vw,92px);font-weight:900;letter-spacing:-.045em;line-height:.98;color:#fff;margin-bottom:26px;text-wrap:balance;animation:fadeUp .7s .15s both}
+    .hero-sub{font-size:clamp(15px,1.35vw,18px);line-height:1.55;color:rgba(255,255,255,.82);max-width:470px;margin-bottom:30px;animation:fadeUp .7s .25s both}
+    .hero-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;animation:fadeUp .7s .35s both}
+    .btn-hero-primary{height:44px;padding:0 22px;border-radius:14px;border:none;background:#f4f4f6;color:#0a0b0c;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:-.01em}
+    .btn-hero-primary:hover{background:#fff;transform:translateY(-1px)}
+    .btn-hero-secondary{height:44px;padding:0 22px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(13,14,15,.42);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:#f4f4f6;font-size:15px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+    .btn-hero-secondary:hover{background:rgba(255,255,255,.12)}
+    .auth-gate{display:none;margin-top:22px;padding:9px 16px;border-radius:12px;font-size:13.5px;color:var(--text-200);background:rgba(10,11,12,.5);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:fadeUp .5s .45s both}
+    .auth-gate a{color:var(--accent);cursor:pointer;font-weight:550;text-decoration:none}
+    .auth-gate a:hover{text-decoration:underline}
+    .dl-note{margin-top:16px;font-size:13px;color:var(--text-300);line-height:1.7;animation:fadeUp .5s .5s both;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+    .dl-note.locked{display:none}
+    .dl-note a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:550}
+    .dl-note a:hover{text-decoration:underline}
+
+    /* SECTIONS */
+    #sectionAbout,#sectionFaq,#sectionPricing{background:var(--bg-900);position:relative}
+    .about-section{max-width:1244px;margin:0 auto;padding:140px 20px 70px}
+    .about-eyebrow,.faq-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--text-400);margin-bottom:16px}
+    .about-eyebrow::before,.faq-eyebrow::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);flex-shrink:0}
+    .about-title{font-size:clamp(34px,5vw,64px);font-weight:800;letter-spacing:-.04em;line-height:1.02;color:var(--text-50);margin-bottom:16px}
+    .about-sub{font-size:16px;color:var(--text-500);font-weight:500;line-height:1.55;max-width:520px;margin-bottom:44px}
+    .about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .about-card{background:var(--bg-800);border:1px solid var(--outline-700);border-radius:17px;padding:20px 18px;transition:border-color .2s,background .2s,transform .2s;position:relative}
+    .about-card:hover{border-color:var(--outline-400);background:var(--bg-700);transform:translateY(-2px)}
+    .about-card.featured{border-color:rgba(var(--accent-rgb),.55)}
+    .about-card.featured:hover{border-color:rgba(var(--accent-rgb),.8)}
+    .about-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--accent);color:#0a0b0c;font-size:11px;font-weight:650;line-height:1;padding:4px 10px;border-radius:8px;white-space:nowrap}
+    .about-card-icon{width:44px;height:44px;border-radius:12px;background:var(--bg-600);border:1px solid var(--outline-600);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+    .about-card-icon svg{width:24px;height:24px}
+    .about-card-title{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--text-50);margin-bottom:6px}
+    .about-card-text{font-size:13.5px;line-height:1.55;color:var(--text-500)}
+
+    /* FAQ */
+    .faq-section{max-width:1244px;margin:0 auto;padding:70px 20px 40px}
+    .faq-title{font-size:clamp(32px,4.4vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1.02;color:var(--text-50);margin-bottom:14px}
+    .faq-sub{font-size:16px;color:var(--text-500);font-weight:500;line-height:1.55;margin-bottom:36px}
+    .faq-box{background:var(--bg-800);border:1px solid var(--outline-700);border-radius:17px;overflow:hidden}
+    .faq-row{padding:20px 24px;border-bottom:1px solid var(--outline-700);display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+    .faq-row:last-child{border-bottom:none}
+    .faq-q{font-size:15px;font-weight:600;color:var(--text-100);min-width:180px;flex-shrink:0;letter-spacing:-.01em}
+    .faq-a{font-size:15px;color:var(--text-500);line-height:1.55;text-align:right}
+    .faq-a a{color:var(--accent);text-decoration:none}
+
+    /* FOOTER */
+    .footer{background:var(--bg-900);padding:70px 20px 40px}
+    .footer-inner{max-width:1244px;margin:0 auto}
+    .footer-brand{display:flex;align-items:baseline;font-size:clamp(56px,9.5vw,108px);font-weight:900;letter-spacing:-.06em;line-height:.95;color:var(--text-50);margin-bottom:24px}
+    .footer-brand .dot{color:var(--accent)}
+    .footer-links{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+    .footer-links a{color:var(--text-400);font-size:14.5px;font-weight:500;text-decoration:none;cursor:pointer;transition:color .2s}
+    .footer-links a:hover{color:var(--text-50)}
+    .footer-links a.active{color:var(--text-50);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+    .footer-line{border:0;border-top:1px dashed var(--outline-600);margin-bottom:22px}
+    .footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text-600)}
+    .footer-bottom a{color:var(--text-500);text-decoration:none}
+    .footer-bottom a:hover{color:var(--text-100)}
+
+    /* AUTH SCREEN — catlavan-style sign in / sign up */
+    .auth-screen{display:none;position:fixed;inset:0;z-index:220;background:var(--bg-900);overflow-y:auto}
+    .auth-screen-bg{position:fixed;inset:0;background:url("bg-new.webp") center/cover no-repeat;opacity:.07;pointer-events:none}
+    .auth-screen-top{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:24px 28px;pointer-events:none}
+    .auth-screen-top>*{pointer-events:auto}
+    .auth-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16.5px;letter-spacing:-.03em;color:var(--text-50);text-decoration:none;cursor:pointer}
+    .auth-brand svg{filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),.45))}
+    .auth-back{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:11px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.05);color:var(--text-100);font-size:13.5px;font-weight:550;cursor:pointer;transition:all .2s}
+    .auth-back:hover{background:rgba(255,255,255,.1);color:#fff}
+    .auth-wrap{position:relative;width:100%;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:118px 20px 72px}
+    .auth-form{width:100%;max-width:350px;display:flex;flex-direction:column;align-items:center;gap:30px;animation:fadeUp .45s both}
+    .auth-head{text-align:center}
+    .auth-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:550;color:var(--text-400);letter-spacing:.005em;margin-bottom:14px}
+    .auth-title{font-size:clamp(38px,4.2vw,56px);font-weight:600;letter-spacing:-.045em;line-height:1.02;color:var(--text-50)}
+    .auth-fields{width:100%;display:flex;flex-direction:column;gap:10px}
+    .auth-field{display:flex;flex-direction:column;gap:6px;width:100%}
+    .auth-label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-500)}
+    .auth-label svg{flex-shrink:0;opacity:.85}
+    .auth-input{width:100%;height:42px;padding:0 18px;border-radius:14px;border:1px solid var(--outline-500);background:var(--bg-800);color:var(--text-50);font-size:14.5px;font-weight:450;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+    .auth-input::placeholder{color:var(--text-600)}
+    .auth-input:hover{border-color:var(--outline-400)}
+    .auth-input:focus{border-color:rgba(var(--accent-rgb),.65);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12);background:var(--bg-700)}
+    .auth-pass{position:relative;width:100%}
+    .auth-pass .auth-input{padding-right:46px}
+    .auth-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--text-600);cursor:pointer;border-radius:9px;transition:color .2s,background .2s}
+    .auth-eye:hover{color:var(--text-200);background:rgba(255,255,255,.06)}
+    .auth-eye.on{color:var(--accent)}
+    .auth-eye .eye-hide{display:none}
+    .auth-eye.on .eye-show{display:none}
+    .auth-eye.on .eye-hide{display:flex}
+    .auth-fields .error-msg{margin:0;text-align:left;font-size:12.5px;font-weight:500}
+    .auth-actions{width:100%;display:flex;flex-direction:column;gap:8px}
+    .auth-sep{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+    .auth-sep::before,.auth-sep::after{content:"";flex:1;border-top:1px dashed var(--outline-400)}
+    .auth-sep span{font-size:12px;font-weight:500;color:var(--text-600)}
+    .auth-btn{width:100%;height:44px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .2s}
+    .auth-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .auth-btn:active{transform:scale(.99)}
+    .auth-secondary{width:100%;height:44px;border-radius:14px;border:1px solid var(--outline-600);background:var(--bg-600);color:var(--text-400);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .2s}
+    .auth-secondary b{color:var(--text-100);font-weight:600}
+    .auth-secondary:hover{background:var(--bg-500);border-color:var(--outline-400)}
+    @media(max-width:480px){.auth-screen-top{padding:18px 16px}.auth-wrap{padding:96px 16px 56px}}
+
+    /* MODALS */
+    .modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(5,6,8,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:20px}
+    .modal-box{background:var(--bg-800);border:1px solid var(--outline-600);border-radius:20px;padding:32px 30px;width:100%;max-width:400px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:modalIn .28s cubic-bezier(.34,1.4,.64,1) both}
+    .buy-modal-box{background:var(--bg-800);border:1px solid var(--outline-600);border-radius:20px;padding:28px;width:100%;max-width:480px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:modalIn .28s cubic-bezier(.34,1.4,.64,1) both}
+    @keyframes modalIn{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+    .confetti-piece{position:fixed;top:-20px;z-index:9999;pointer-events:none;will-change:transform,opacity;animation:confettiFall linear forwards}
+    @keyframes confettiFall{0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:1}100%{transform:translateY(105vh) translateX(var(--dx)) rotate(var(--rot));opacity:0}}
+    .prize-card{aspect-ratio:1/1.15;border-radius:14px;background:var(--bg-700);border:1px solid var(--outline-600);display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;transition:transform .2s,border-color .2s,background .2s;user-select:none}
+    .prize-card:hover:not(.disabled){transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.6);background:var(--bg-600)}
+    .prize-card.disabled{opacity:.35;cursor:default;pointer-events:none}
+    .prize-card.revealed{background:rgba(255,207,107,.12);border-color:rgba(255,207,107,.5);animation:cardPop .35s ease}
+    @keyframes cardPop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+    .modal-close{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text-600);font-size:22px;cursor:pointer;line-height:1;transition:color .2s}
+    .modal-close:hover{color:var(--text-50)}
+    .modal-title{font-size:22px;font-weight:700;letter-spacing:-.03em;color:var(--text-50);margin-bottom:6px}
+    .modal-sub{font-size:14px;color:var(--text-500);margin-bottom:24px}
+    .field{margin-bottom:14px}
+    .field label{display:block;font-size:12px;font-weight:600;color:var(--text-500);margin-bottom:7px;letter-spacing:.02em}
+    .field input{width:100%;padding:12px 14px;background:var(--bg-900);border:1px solid var(--outline-600);border-radius:12px;color:var(--text-50);font-size:14.5px;outline:none;transition:border-color .2s,box-shadow .2s}
+    .field input:focus{border-color:rgba(var(--accent-rgb),.6);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+    .field input::placeholder{color:var(--text-700)}
+    .btn-submit{width:100%;padding:13px;background:var(--text-50);color:#0a0b0c;border:none;border-radius:13px;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;transition:all .2s}
+    .btn-submit:hover{background:#fff;transform:translateY(-1px)}
+    .modal-switch{text-align:center;margin-top:18px;font-size:13.5px;color:var(--text-500)}
+    .modal-switch a{color:var(--accent);text-decoration:none;cursor:pointer;font-weight:550}
+    .error-msg{color:#ff7a7a;font-size:12.5px;margin-top:10px;text-align:center;display:none}
+    .success-msg{color:#7ee0a8;font-size:12.5px;margin-top:10px;text-align:center;display:none}
+
+    /* PRICING — catlavan-style plans */
+    .pricing-section{max-width:1244px;margin:0 auto;padding:110px 24px 90px;position:relative}
+    .pricing-title{font-size:clamp(34px,4.4vw,56px);font-weight:520;letter-spacing:-.03em;line-height:1.1;color:var(--text-200);margin-bottom:26px}
+    .plans-grid{display:flex;flex-wrap:wrap;align-items:stretch;gap:14px}
+    .plan-card{position:relative;display:flex;flex-direction:column;gap:12px;flex:1 0 calc(33.3333% - 9.33333px);min-width:0;background:var(--bg-800);border:1px solid var(--bg-600);border-radius:17px;padding:20px 16px;transition:border-color .25s}
+    .plan-card:hover{border-color:var(--outline-500)}
+    .plan-card.recommended{border-color:rgba(var(--accent-rgb),.8)}
+    .plan-badge{position:absolute;z-index:2;top:-9px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;white-space:nowrap;border-radius:8px;padding:2px 10px;font-size:11px;font-weight:450;line-height:14px}
+    .plan-img{height:102px;border-radius:12px;background-image:url("bg-new.webp");background-size:cover;background-repeat:no-repeat;background-position:center 30%}
+    .plan-img-2{background-position:82% 20%}
+    .plan-img-3{background-position:12% 88%}
+    .plan-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .plan-name{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+    .plan-time{font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.15;color:var(--text-100);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .plan-sub{font-size:13px;color:var(--text-300)}
+    .plan-cost{display:flex;flex-direction:column;flex-shrink:0;align-items:flex-end;gap:0}
+    .plan-perday{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;row-gap:4px;font-size:11px;font-weight:550;color:var(--text-300);white-space:nowrap;line-height:13px}
+    .plan-save{color:var(--accent);font-weight:600}
+    .plan-price{font-size:24px;font-weight:600;line-height:32px;color:var(--text-100);white-space:nowrap}
+    .plan-hr{height:1px;border:0;background:var(--bg-600);margin:0}
+    .plan-adv{display:flex;flex-direction:column;gap:7px}
+    .plan-adv-item{display:flex;align-items:center;gap:8px;color:var(--text-300);font-size:13px;font-weight:500;line-height:155%}
+    .plan-adv-item svg{flex-shrink:0;width:18px;height:18px;color:var(--text-300)}
+    .plan-buy{margin-top:auto;padding-top:4px;display:flex;flex-direction:column}
+    .plan-btn{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+    .plan-btn:hover{filter:brightness(1.08)}
+    .plan-btn:active{transform:scale(.99)}
+
+    /* CHECKOUT — catlavan-style product popup */
+    .checkout-box{background:var(--bg-800);border:1px solid var(--bg-600);border-radius:20px;padding:24px 24px 22px;width:100%;max-width:400px;position:relative;max-height:92vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:modalIn .28s cubic-bezier(.34,1.4,.64,1) both}
+    .checkout-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-right:26px}
+    .checkout-name{font-size:18px;font-weight:600;letter-spacing:-.02em;color:var(--text-50)}
+    .checkout-total{font-size:18px;font-weight:600;letter-spacing:-.02em;color:var(--text-50);white-space:nowrap}
+    .checkout-hr{border:0;border-top:1px solid var(--bg-600);margin:16px 0}
+    .checkout-body{display:flex;flex-direction:column;gap:12px}
+    .checkout-field{display:flex;flex-direction:column;gap:6px}
+    .checkout-label{font-size:12.5px;font-weight:600;color:var(--text-500)}
+    .checkout-input,.checkout-select{width:100%;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--bg-600);background:var(--bg-900);color:var(--text-50);font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+    .checkout-input::placeholder{color:var(--text-700)}
+    .checkout-input:focus,.checkout-select:focus{border-color:rgba(var(--accent-rgb),.65);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+    .checkout-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23909093' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;padding-right:36px;cursor:pointer}
+    .checkout-promo-row{display:flex;gap:8px}
+    .checkout-promo-row .checkout-input{flex:1;min-width:0}
+    .checkout-apply{height:42px;padding:0 16px;border-radius:12px;background:var(--bg-600);border:1px solid var(--bg-600);color:var(--text-100);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap}
+    .checkout-apply:hover{background:var(--bg-500);color:#fff}
+    .pay-list{display:flex;flex-direction:column;gap:8px}
+    .pay-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--bg-600);background:var(--bg-900);color:var(--text-50);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;font-family:inherit}
+    .pay-opt:hover{border-color:var(--outline-400)}
+    .pay-opt.sel{border-color:rgba(var(--accent-rgb),.65);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12);background:var(--bg-700)}
+    .pay-opt.off{opacity:.55;cursor:not-allowed}
+    .pay-opt-radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--text-700);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+    .pay-opt.sel .pay-opt-radio{border-color:var(--accent)}
+    .pay-opt.sel .pay-opt-radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+    .pay-opt-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+    .pay-opt-name{font-size:13.5px;font-weight:600;color:var(--text-50)}
+    .pay-opt-sub{font-size:12px;color:var(--text-500);line-height:1.35}
+    .pay-opt-tag{font-size:11px;font-weight:600;color:#ff8a8a;background:rgba(255,122,122,.1);border-radius:7px;padding:3px 8px;white-space:nowrap}
+    .checkout-steps{display:none;flex-direction:column;gap:12px}
+    .steps-title{font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--text-50)}
+    .steps-sub{font-size:13px;color:var(--text-400)}
+    .steps-list{margin:2px 0;padding:0 0 0 22px}
+    .steps-list li{font-size:13.5px;line-height:1.5;color:var(--text-200);margin-bottom:8px}
+    .steps-list li:last-child{margin-bottom:0}
+    .steps-note{font-size:12px;color:var(--text-600);text-align:center}
+    .checkout-pay.ghost{background:var(--bg-600);border:1px solid var(--bg-600);color:var(--text-100)}
+    .checkout-pay.ghost:hover{background:var(--bg-500);color:#fff}
+    .plan-methods{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+    .plan-methods span{font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--text-400);background:var(--bg-600);border-radius:7px;padding:3px 8px;white-space:nowrap}
+    .promo-ok{color:#7ee0a8;font-size:12px;font-weight:600;display:none}
+    .promo-err{color:#ff7a7a;font-size:12px;font-weight:600;display:none}
+    .checkout-pay{display:flex;align-items:center;justify-content:center;width:100%;height:44px;margin-top:4px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:13.5px;font-weight:500;cursor:pointer;transition:all .2s}
+    .checkout-pay:hover{filter:brightness(1.08)}
+    .checkout-pay:disabled{opacity:.45;cursor:not-allowed;filter:none}
+    .checkout-done{text-align:center;padding:10px 0 2px}
+    .checkout-done-ic{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:rgba(126,224,168,.12);border:1px solid rgba(126,224,168,.35);display:flex;align-items:center;justify-content:center;color:#7ee0a8}
+    .checkout-done-t{font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--text-50);margin-bottom:6px}
+    .checkout-done-s{font-size:13px;color:var(--text-500);margin-bottom:20px}
+    .cab-sub-meta{display:none;flex-direction:column;margin-top:14px;border-top:1px solid var(--bg-600);padding-top:4px}
+    .cab-sub-meta-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;font-size:12.5px}
+    .cab-sub-meta-row span:first-child{color:var(--text-500)}
+    .cab-sub-meta-row span:last-child{color:var(--text-100);font-weight:550}
+    .cab-sub-actions{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px}
+    .cab-sub-link{display:inline-flex;align-items:center;justify-content:center;flex:1;height:38px;border-radius:11px;background:var(--bg-600);border:1px solid var(--bg-600);color:var(--text-100);font-size:12.5px;font-weight:550;cursor:pointer;text-decoration:none;transition:all .2s}
+    .cab-sub-link:hover{background:var(--bg-500);color:#fff}
+    .cab-sub-cancel{display:none;align-items:center;justify-content:center;height:38px;padding:0 12px;border-radius:11px;background:transparent;border:1px solid rgba(255,122,122,.25);color:#ff8a8a;font-size:12.5px;font-weight:550;cursor:pointer;transition:all .2s;white-space:nowrap}
+    .cab-sub-cancel:hover{background:rgba(255,122,122,.1)}
+    .cab-key-box{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.08)}
+    .cab-key-label{font-size:11.5px;color:var(--text-500);margin-bottom:8px;line-height:1.45}
+    .cab-key-row{display:flex;gap:8px}
+    .cab-key-input{flex:1;min-width:0;height:38px;border-radius:11px;background:var(--bg-700);border:1px solid var(--bg-600);color:var(--text-50);padding:0 12px;font-size:12.5px;letter-spacing:.04em;outline:none;font-family:ui-monospace,Consolas,monospace;text-transform:uppercase;transition:border-color .2s}
+    .cab-key-input:focus{border-color:rgba(167,137,255,.55)}
+    .cab-key-input::placeholder{color:var(--text-700);text-transform:none;letter-spacing:0;font-family:"Inter",sans-serif}
+    .cab-key-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:11px;border:1px solid rgba(167,137,255,.45);background:rgba(167,137,255,.16);color:#d7ccff;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+    .cab-key-btn:hover{background:rgba(167,137,255,.28)}
+    .cab-key-btn:disabled{opacity:.5;cursor:default}
+    .cab-key-msg{margin-top:8px;font-size:12px;font-weight:550;line-height:1.45}
+    /* ADMIN PANEL */
+    .adm-box{max-width:1120px;max-height:88vh;overflow:auto}
+    .adm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:10px}
+    .adm-tab{background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.65);border-radius:9px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s}
+    .adm-tab:hover{color:#fff;border-color:rgba(167,137,255,.4)}
+    .adm-tab.active{background:rgba(167,137,255,.16);border-color:rgba(167,137,255,.45);color:#c9b8ff}
+    .adm-table{width:100%;border-collapse:collapse;font-size:12.5px}
+    .adm-table th{text-align:left;color:rgba(255,255,255,.4);font-size:11px;letter-spacing:.5px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1);font-weight:600}
+    .adm-table td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle;color:rgba(255,255,255,.78)}
+    .adm-table tr.muted td{opacity:.45}
+    .adm-key{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#c9b8ff;white-space:nowrap;letter-spacing:.02em}
+    .adm-panel{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px}
+    .adm-panel-title{font-size:13px;font-weight:700;color:#ddd;margin-bottom:12px}
+    .adm-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .adm-field{display:flex;flex-direction:column;gap:5px;font-size:11px;color:rgba(255,255,255,.45);font-weight:600}
+    .adm-field-wide{grid-column:1/-1}
+    .adm-input{height:36px;border-radius:9px;background:var(--bg-700);border:1px solid rgba(255,255,255,.1);color:#eee;padding:0 10px;font-size:12.5px;outline:none;transition:border-color .2s;width:100%}
+    .adm-input:focus{border-color:rgba(167,137,255,.55)}
+    .adm-input:disabled{opacity:.5}
+    .adm-form-actions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .adm-btn{border:1px solid rgba(255,255,255,.14);background:transparent;color:rgba(255,255,255,.8);border-radius:8px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+    .adm-btn:hover{border-color:rgba(167,137,255,.5);color:#fff}
+    .adm-btn.primary{background:rgba(167,137,255,.2);border-color:rgba(167,137,255,.5);color:#d7ccff}
+    .adm-btn.primary:hover{background:rgba(167,137,255,.32)}
+    .adm-btn.danger{color:#ff8a8a;border-color:rgba(255,122,122,.3)}
+    .adm-btn.danger:hover{background:rgba(255,122,122,.1);border-color:rgba(255,122,122,.55)}
+    .adm-btn.ok{color:#7dffb5;border-color:rgba(77,255,155,.3)}
+    .adm-btn.warn{color:#ffcf6b;border-color:rgba(255,190,60,.3)}
+    .adm-hint{font-size:11.5px;color:rgba(255,255,255,.4)}
+    .adm-result{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(77,255,155,.07);border:1px solid rgba(77,255,155,.25);font-size:12.5px;color:#b9ffd7;display:flex;flex-direction:column;gap:6px}
+    .adm-tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:10.5px;font-weight:700;letter-spacing:.3px}
+    .adm-tag.active{background:rgba(77,255,155,.12);color:#4dff9b}
+    .adm-tag.used{background:rgba(167,137,255,.14);color:#c9b8ff}
+    .adm-tag.disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5)}
+    .adm-tag.expired{background:rgba(255,190,60,.12);color:#ffcf6b}
+    .adm-tag.pending{background:rgba(255,255,255,.08);color:rgba(255,255,255,.6)}
+    .adm-tag.review{background:rgba(255,190,60,.12);color:#ffcf6b}
+    .adm-tag.paid{background:rgba(77,255,155,.12);color:#4dff9b}
+    .adm-tag.canceled{background:rgba(255,122,122,.1);color:#ff8a8a}
+    @media(max-width:760px){.adm-form{grid-template-columns:1fr 1fr}}
+    @media(max-width:520px){.adm-form{grid-template-columns:1fr}}
+
+    /* PROFILE — catlavan-style cabinet */
+    .profile-content{max-width:1448px;margin:0 auto;padding:128px 24px 48px;animation:fadeUp .5s both}
+    .cab-title{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15;color:#dddddf}
+    .cab-head-sub{font-size:13.5px;color:var(--text-500);margin-top:5px}
+    .cab-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:stretch;margin-top:18px}
+    .cab-card{position:relative;background:var(--bg-800);border:1px solid var(--bg-600);border-radius:16px;padding:18px}
+    .cab-card-title{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--text-50)}
+    .cab-card-sub{font-size:12.5px;color:var(--text-500);margin-top:2px}
+    .cab-card-head{display:flex;align-items:flex-start;gap:10px}
+    .cab-ic{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--text-400);flex-shrink:0;margin-top:1px}
+    .cab-hr{border:0;border-top:1px solid var(--bg-600);margin:14px 0}
+    .cab-side{display:flex;flex-direction:column;padding:16px;min-height:522px}
+    .cab-user{display:flex;align-items:center;gap:12px}
+    .cab-ava{width:45px;height:45px;border-radius:50%;background:var(--bg-600);flex-shrink:0}
+    .cab-user-info{flex:1;min-width:0}
+    .cab-user-name{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--text-50);line-height:1.2;white-space:nowrap;overflow:hidden}
+    .cab-badge{background:var(--bg-600);border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:520;color:var(--text-400);flex-shrink:0}
+    .cab-user-id{font-size:12px;color:var(--text-500);margin-top:3px}
+    .cab-logout{width:34px;height:34px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid var(--bg-600);background:var(--bg-600);color:var(--text-400);cursor:pointer;transition:all .2s}
+    .cab-logout:hover{color:#ff8a8a;border-color:rgba(255,122,122,.35)}
+    .cab-group{font-size:12px;font-weight:520;color:var(--text-600);margin:18px 4px 8px}
+    .cab-tabs{display:flex;flex-direction:column;gap:6px}
+    .cab-tab{display:flex;align-items:center;gap:10px;height:44px;padding:9px 14px;border-radius:14px;background:var(--bg-600);color:var(--text-300);font-size:13.5px;font-weight:550;text-decoration:none;cursor:pointer;transition:all .2s}
+    .cab-tab:hover{background:var(--bg-500);color:var(--text-50)}
+    .cab-tab.active{background:rgba(var(--accent-rgb),.12);color:var(--text-50);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.18)}
+    .cab-tab svg{flex-shrink:0;opacity:.8}
+    .cab-help{margin-top:auto;padding-top:18px}
+    .cab-help-t{font-size:13.5px;font-weight:600;color:var(--text-100)}
+    .cab-help-s{font-size:12px;color:var(--text-500);margin-top:2px;margin-bottom:10px}
+    .cab-help-btn{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:14px;background:var(--bg-600);border:1px solid var(--bg-600);color:var(--text-200);font-size:13px;font-weight:550;text-decoration:none;transition:all .2s}
+    .cab-help-btn:hover{background:var(--bg-500);color:var(--text-50)}
+    .cab-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+    .cab-row2{display:grid;grid-template-columns:minmax(0,508fr) minmax(0,584fr);gap:16px;flex:1}
+    .cab-row2 .cab-card{display:flex;flex-direction:column}
+    .cab-row{display:flex;align-items:center;gap:12px;padding:2px 0}
+    .cab-row-txt{flex:1;min-width:0}
+    .cab-row-t{font-size:14px;font-weight:600;color:var(--text-50)}
+    .cab-row-d{font-size:12.5px;color:var(--text-500);margin-top:2px}
+    .cab-role{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:10px;background:var(--bg-600);font-size:12px;font-weight:600;color:var(--text-300);letter-spacing:.02em}
+    .cab-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+    .cab-fact-l{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:520;color:var(--text-400)}
+    .cab-fact-l svg{flex-shrink:0;opacity:.8}
+    .cab-fact-v{font-size:14.5px;font-weight:600;color:var(--text-100);margin-top:8px;word-break:break-word}
+    .cab-sub-line{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:18px}
+    .cab-sub-big{font-size:20px;font-weight:600;letter-spacing:-.02em;color:#dddddf}
+    .cab-sub-big.green{color:#7ee0a8}
+    .cab-sub-state{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-500);margin-top:5px}
+    .cab-dot{width:6px;height:6px;border-radius:50%;background:var(--text-600);flex-shrink:0}
+    .cab-sub-big.green + .cab-sub-state .cab-dot{background:#7ee0a8}
+    .cab-pill{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:8px;background:var(--bg-600);font-size:12px;font-weight:550;color:var(--text-400);white-space:nowrap}
+    .cab-pill.green{background:rgba(126,224,168,.12);color:#7ee0a8}
+    .cab-specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 16px}
+    .cab-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .2s}
+    .cab-btn:hover{filter:brightness(1.08)}
+    .cab-btn.ghost{margin-top:8px;background:var(--bg-600);border:1px solid var(--bg-600);color:var(--text-200)}
+    .cab-btn.ghost:hover{background:var(--bg-500);color:var(--text-50)}
+    .cab-trouble{text-align:center;font-size:12px;color:var(--text-500);margin-top:12px}
+    .cab-trouble a{color:var(--accent);text-decoration:none;font-weight:550}
+    .cab-trouble a:hover{text-decoration:underline}
+    .profile-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--text-400)}
+    .profile-eyebrow::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);flex-shrink:0}
+
+    /* KEY MODAL */
+    .key-modal-box{background:var(--bg-800);border:1px solid var(--outline-600);border-radius:20px;padding:32px 30px;width:100%;max-width:420px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:modalIn .28s cubic-bezier(.34,1.4,.64,1) both}
+    .key-hint{font-size:12.5px;color:var(--text-600);margin-top:8px;line-height:1.5}
+
+    /* TOAST */
+    #toast{display:none;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:300;padding:12px 20px;border-radius:13px;font-size:14px;font-weight:550;backdrop-filter:blur(16px);box-shadow:0 10px 34px rgba(0,0,0,.45);transition:opacity .4s;white-space:nowrap}
+    #toast.ok{background:rgba(16,24,20,.86);border:1px solid rgba(126,224,168,.3);color:#7ee0a8}
+    #toast.err{background:rgba(26,14,14,.86);border:1px solid rgba(255,122,122,.3);color:#ff7a7a}
+
+    @media(max-width:980px){.about-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cab-grid{grid-template-columns:1fr}.cab-side{min-height:0}.plan-card{flex-basis:calc(50% - 7px)}}
+    @media(max-width:860px){.nav-links{display:none}nav{padding:0 8px 0 16px}.about-section{padding:110px 16px 50px}.faq-section{padding:60px 16px 30px}.hero{padding:130px 16px 70px}}
+    @media(max-width:640px){.about-grid{grid-template-columns:1fr}.faq-row{flex-direction:column;gap:6px}.faq-a{text-align:left}.faq-q{min-width:0}.footer-bottom{flex-direction:column;align-items:flex-start;gap:6px}.profile-content{padding:120px 16px 64px}.cab-row2{grid-template-columns:1fr}.cab-facts{grid-template-columns:1fr 1fr}.plan-card{flex-basis:100%}.pricing-section{padding:96px 16px 60px}.hero-actions{flex-direction:column;width:100%}.btn-hero-primary,.btn-hero-secondary{width:100%;max-width:300px;justify-content:center}}
+
+  </style>
+</head>
+<body>
+
+<div class="bg-img"></div>
+<div class="bg-overlay"></div>
+<div class="particles" id="particles"></div>
+
+<!-- ===== SHOP PAGE ===== -->
+<div id="shopPage" class="page active">
+  <nav>
+    <a class="nav-logo" href="#" onclick="goShop();return false;">
+      <img class="logo-vid" src="brand/ghost-4k.png" alt=""/>
+      Ethereal
+    </a>
+    <ul class="nav-links">
+      <li><a onclick="scrollTo0('sectionProducts')"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><path d="M8 2.5v7.5M5 7.5L8 10.5l3-3M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</a></li>
+      <li><a onclick="scrollTo0('pricing')"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><path d="M8.6 2.2h5.2v5.2L7.6 13.6 2.4 8.4 8.6 2.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="11" cy="5" r=".9" fill="currentColor"/></svg>Pricing</a></li>
+      <li><a onclick="scrollTo0('sectionAbout')"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.2v3.6M8 5.2v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>About</a></li>
+      <li><a onclick="scrollTo0('sectionFaq')"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.9 1.6c-.7.4-1.1.8-1.1 1.5M8 11.6v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>FAQ</a></li>
+      <li><a href="https://t.me/CortexVoids" target="_blank"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><path d="M14.5 1.5L7.2 8.8M14.5 1.5L10 14.5l-2.8-5.7L1.5 6 14.5 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Support</a></li>
+    </ul>
+    <div class="nav-actions" id="navAuth">
+      <button class="btn-nav btn-nav-outline" onclick="openModal('login')">Log in</button>
+      <button class="btn-nav btn-nav-solid" onclick="openModal('register')">Sign up</button>
+    </div>
+    <ul class="nav-links" id="navProfile" style="display:none">
+      <li><a onclick="goProfile()"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><circle cx="8" cy="5.4" r="2.7" stroke="currentColor" stroke-width="1.6"/><path d="M2.8 13.6c.7-2.4 2.8-3.8 5.2-3.8s4.5 1.4 5.2 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Profile</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="sectionProducts">
+    <p class="hero-eyebrow">Built for Minecraft</p>
+    <h1 class="hero-title">Ethereal client.<br/>With more control.</h1>
+    <p class="hero-sub">Ethereal brings bypasses, visuals and aim assist together in one client — completely free, all you need is an account.</p>
+    <div class="hero-actions">
+      <button class="btn-hero-primary" onclick="openModal('register')">Create an account</button>
+      <button class="btn-hero-secondary" onclick="tryDownload()"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</button>
+    </div>
+
+    <!-- Auth gate shown when not logged in -->
+    <div class="auth-gate" id="authGate">
+      To download — <a onclick="openModal('register')">sign up</a> or <a onclick="openModal('login')">log in</a> to your account, it’s free
+    </div>
+    <div class="dl-note locked" id="dlNote">To download — <a onclick="openModal('register')">sign up</a> or <a onclick="openModal('login')">log in</a>. Registration is free.</div>
+  </section>
+
+  <!-- PRICING -->
+  <div id="sectionPricing">
+    <section class="pricing-section" id="pricing">
+      <p class="about-eyebrow">Subscriptions and extras</p>
+      <h2 class="pricing-title">Choose your plan.</h2>
+      <div class="plans-grid" id="plansGrid"></div>
+    </section>
+  </div>
+
+  <!-- ABOUT -->
+  <div id="sectionAbout">
+    <section class="about-section">
+      <p class="about-eyebrow">About the client</p>
+      <h2 class="about-title">Why Ethereal?</h2>
+      <p class="about-sub">The best choice for those who want a real advantage — no compromises.</p>
+      <div class="about-grid">
+        <div class="about-card"><div class="about-card-icon"><svg viewBox="0 0 1024 1024" fill="none" width="32" height="32"><path d="M320 650.666667a138.666667 138.666667 0 0 1 0 277.333333h-85.333333a138.666667 138.666667 0 0 1 0-277.333333h85.333333z m448-213.333334A160 160 0 0 1 928 597.333333v170.666667A160 160 0 0 1 768 928h-42.666667A160 160 0 0 1 565.333333 768v-170.666667A160 160 0 0 1 725.333333 437.333333h42.666667z m-533.333333 277.333334a74.666667 74.666667 0 1 0 0 149.333333h85.333333a74.666667 74.666667 0 1 0 0-149.333333h-85.333333z m490.666666-213.333334A96 96 0 0 0 629.333333 597.333333v170.666667A96 96 0 0 0 725.333333 864h42.666667A96 96 0 0 0 864 768v-170.666667A96 96 0 0 0 768 501.333333h-42.666667zM298.666667 96A160 160 0 0 1 458.666667 256v170.666667A160 160 0 0 1 298.666667 586.666667H256A160 160 0 0 1 96 426.666667V256A160 160 0 0 1 256 96h42.666667z m-42.666667 64A96 96 0 0 0 160 256v170.666667A96 96 0 0 0 256 522.666667h42.666667A96 96 0 0 0 394.666667 426.666667V256A96 96 0 0 0 298.666667 160H256z m533.333333-64a138.666667 138.666667 0 0 1 0 277.333333h-85.333333a138.666667 138.666667 0 0 1 0-277.333333h85.333333z m-85.333333 64a74.666667 74.666667 0 1 0 0 149.333333h85.333333a74.666667 74.666667 0 1 0 0-149.333333h-85.333333z" fill="#a789ff"/></svg></div><div class="about-card-title">Best Bypasses</div><div class="about-card-text">Advanced anti-cheat bypass methods. Runs stably even on the strictest servers.</div></div>
+        <div class="about-card"><div class="about-card-icon"><svg viewBox="0 0 1024 1024" fill="none" width="32" height="32"><path d="M725.333333 96A202.666667 202.666667 0 0 1 928 298.666667v426.666666A202.666667 202.666667 0 0 1 725.333333 928H298.666667A202.666667 202.666667 0 0 1 96 725.333333V298.666667A202.666667 202.666667 0 0 1 298.666667 96h426.666666zM298.666667 160A138.666667 138.666667 0 0 0 160 298.666667v426.666666A138.666667 138.666667 0 0 0 298.666667 864h426.666666A138.666667 138.666667 0 0 0 864 725.333333V298.666667A138.666667 138.666667 0 0 0 725.333333 160H298.666667z m350.634666 320.042667a32 32 0 0 1 23.338667 12.117333l120.448 152.362667a32 32 0 0 1-50.176 39.68l-98.090667-123.989334-125.098666 126.677334a32 32 0 0 1-37.205334 6.016L382.848 642.56l-104.106667 105.301333a32 32 0 0 1-45.482666-44.970666l120.448-121.941334a32 32 0 0 1 37.205333-6.016l99.626667 50.389334 134.229333-135.765334 2.56-2.304a32 32 0 0 1 21.973333-7.168zM362.666667 309.333333a96 96 0 1 1 0 192 96 96 0 0 1 0-192z m0 64a32 32 0 1 0 0 64 32 32 0 0 0 0-64z" fill="#a789ff"/></svg></div><div class="about-card-title">Top-tier Visuals</div><div class="about-card-text">ESP, Chams, tracers and custom renders — everything looks clean and can be tuned to your style.</div></div>
+        <div class="about-card"><div class="about-card-icon"><svg viewBox="0 0 1024 1024" fill="none" width="32" height="32"><path d="M611.968 96c53.76 0 105.301333 21.333333 143.36 59.392l113.28 113.322667c38.016 37.973333 59.392 89.6 59.392 143.36V725.333333A202.666667 202.666667 0 0 1 725.333333 928H298.666667A202.666667 202.666667 0 0 1 96 725.333333V298.666667A202.666667 202.666667 0 0 1 298.666667 96h313.301333zM298.666667 160A138.666667 138.666667 0 0 0 160 298.666667v426.666666A138.666667 138.666667 0 0 0 298.666667 864h10.666666V640A117.333333 117.333333 0 0 1 426.666667 522.666667h170.666666A117.333333 117.333333 0 0 1 714.666667 640v224H725.333333A138.666667 138.666667 0 0 0 864 725.333333V412.032c0-36.778667-14.634667-72.106667-40.618667-98.090667l-113.322666-113.322666a138.752 138.752 0 0 0-98.133334-40.618667H298.666667z m128 426.666667c-29.44 0-53.333333 23.893333-53.333334 53.333333v224h277.333334V640c0-29.44-23.893333-53.333333-53.333334-53.333333h-170.666666z m42.666666-277.333334a32 32 0 0 1 0 64H341.333333a32 32 0 0 1 0-64h128z" fill="#a789ff"/></svg></div><div class="about-card-title">Fast Updates</div><div class="about-card-text">After every patch — an update within a few hours. You’re always in the game.</div></div>
+        <div class="about-card"><div class="about-card-icon"><svg viewBox="0 0 1024 1024" fill="none" width="32" height="32"><path d="M725.333333 704a64 64 0 0 1 64 64v10.666667H896a32 32 0 0 1 0 64h-106.666667V853.333333a64 64 0 0 1-128 0v-85.333333a64 64 0 0 1 64-64z m-170.666666 74.666667a32 32 0 0 1 0 64H128a32 32 0 0 1 0-64h426.666667zM384 405.333333a64 64 0 0 1 64 64v10.666667H896a32 32 0 0 1 0 64H448V554.666667a64 64 0 0 1-128 0v-85.333334A64 64 0 0 1 384 405.333333z m-170.666667 74.666667a32 32 0 0 1 0 64H128a32 32 0 0 1 0-64h85.333333zM768 106.666667A64 64 0 0 1 832 170.666667v10.666666H896a32 32 0 0 1 0 64h-64V256a64 64 0 0 1-128 0V170.666667A64 64 0 0 1 768 106.666667z m-170.666667 74.666666a32 32 0 0 1 0 64H128a32 32 0 0 1 0-64h469.333333z" fill="#a789ff"/></svg></div><div class="about-card-title">Precise Aim</div><div class="about-card-text">Smooth, realistic aim assist with adjustable FOV, speed and custom bones.</div></div>
+        <div class="about-card featured"><span class="about-badge">Free</span><div class="about-card-icon"><svg viewBox="0 0 1024 1024" fill="none" width="32" height="32"><path d="M413.568 103.424a202.666667 202.666667 0 0 1 196.864 0l213.333333 118.485333a202.666667 202.666667 0 0 1 104.234667 177.152v225.834667a202.666667 202.666667 0 0 1-104.234667 177.194667l-213.333333 118.485333a202.666667 202.666667 0 0 1-196.864 0l-213.333333-118.485333a202.666667 202.666667 0 0 1-104.234667-177.194667V399.061333a202.666667 202.666667 0 0 1 104.234667-177.152l213.333333-118.485333z m165.76 55.893333a138.666667 138.666667 0 0 0-134.656 0l-213.333333 118.570667a138.666667 138.666667 0 0 0-71.338667 121.173333v225.834667c0 50.346667 27.306667 96.768 71.338667 121.216l213.333333 118.570667a138.666667 138.666667 0 0 0 134.656 0l213.333333-118.570667a138.666667 138.666667 0 0 0 71.338667-121.173333V399.018667a138.666667 138.666667 0 0 0-71.338667-121.173334l-213.333333-118.570666zM512 352a160 160 0 1 1 0 320 160 160 0 0 1 0-320z m0 64a96 96 0 1 0 0 192 96 96 0 0 0 0-192z" fill="#a789ff"/></svg></div><div class="about-card-title">Completely Free</div><div class="about-card-text">You download and use the client for free — no payment, no keys, no hidden fees. Just an account and you're in.</div></div>
+        <div class="about-card"><div class="about-card-icon"><svg viewBox="0 0 1024 1024" fill="none" width="32" height="32"><path d="M781.013333 93.226667c94.549333-35.84 187.178667 56.746667 151.296 151.338666l-235.136 619.946667c-38.229333 100.736-180.608 101.077333-219.264 0.512L398.250667 657.92a53.333333 53.333333 0 0 0-30.592-30.634667l-207.104-79.658666c-100.565333-38.656-100.266667-181.034667 0.469333-219.264l619.946667-235.136z m91.477334 128.597333c16.298667-42.965333-25.813333-85.077333-68.778667-68.778667L183.68 388.266667c-45.738667 17.365333-45.866667 82.048-0.170667 99.626666l207.104 79.658667c30.976 11.946667 55.466667 36.394667 67.413334 67.370667l79.616 207.146666c17.578667 45.696 82.261333 45.525333 99.626666-0.256L872.533333 221.866667z m-297.813334 182.186667a32 32 0 0 1 45.269334 45.269333l-85.290667 85.333333a32 32 0 0 1-45.226667-45.226666l85.248-85.333334z" fill="#a789ff"/></svg></div><div class="about-card-title">24/7 Support</div><div class="about-card-text">Always reachable on Telegram. I’ll help with setup, activation and any questions.</div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FAQ -->
+  <div id="sectionFaq">
+    <section class="faq-section">
+      <p class="faq-eyebrow">Information</p>
+      <h2 class="faq-title">FAQ & About the Creator</h2>
+      <p class="faq-sub">Everything you need to know about Ethereal and its author</p>
+      <div class="faq-box">
+        <div class="faq-row"><span class="faq-q">Author</span><span class="faq-a">A private individual, a solo developer. I create and maintain Ethereal on my own.</span></div>
+        <div class="faq-row"><span class="faq-q">Rights</span><span class="faq-a">All rights reserved. Ethereal is the intellectual property of the author. Copying and resale are prohibited.</span></div>
+        <div class="faq-row"><span class="faq-q">Activation</span><span class="faq-a">After payment, enter the key in your profile. The key comes from the seller via Telegram.</span></div>
+        <div class="faq-row"><span class="faq-q">Refunds</span><span class="faq-a">Refunds are not provided due to the digital nature of the product.</span></div>
+        <div class="faq-row"><span class="faq-q">Bans?</span><span class="faq-a">Ethereal is designed with a focus on safety, but no 100% guarantee exists.</span></div>
+        <div class="faq-row"><span class="faq-q">Updates</span><span class="faq-a">All active subscriptions get updates for free. The Forever plan — is forever.</span></div>
+      </div>
+    </section>
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand">Ethereal<span class="dot">.</span></div>
+        <div class="footer-links">
+          <a class="active" onclick="scrollTo0('sectionProducts')">Home</a>
+          <a onclick="scrollTo0('pricing')">Pricing</a>
+          <a onclick="scrollTo0('sectionAbout')">About</a>
+          <a onclick="scrollTo0('sectionFaq')">FAQ</a>
+          <a href="https://t.me/CortexVoids" target="_blank">Support</a>
+        </div>
+        <hr class="footer-line"/>
+        <div class="footer-bottom">
+          <span>© 2024–2026 Ethereal</span>
+          <span>All rights reserved · Private individual</span>
+          <span>Development: <a href="https://t.me/CortexVoids" target="_blank">snowguard</a></span>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ===== PROFILE PAGE ===== -->
+<div id="profilePage" class="page">
+  <nav>
+    <a class="nav-logo" href="#" onclick="goShop();return false;">
+      <img class="logo-vid" src="brand/ghost-4k.png" alt=""/>
+      Ethereal
+    </a>
+    <ul class="nav-links">
+      <li><a onclick="goShop()"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><path d="M8 2.5v7.5M5 7.5L8 10.5l3-3M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</a></li>
+      <li><a onclick="goPricing()"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><path d="M8.6 2.2h5.2v5.2L7.6 13.6 2.4 8.4 8.6 2.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="11" cy="5" r=".9" fill="currentColor"/></svg>Pricing</a></li>
+      <li><a onclick="goShop()"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.2v3.6M8 5.2v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>About</a></li>
+      <li><a onclick="goShop()"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.9 1.6c-.7.4-1.1.8-1.1 1.5M8 11.6v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>FAQ</a></li>
+      <li><a href="https://t.me/CortexVoids" target="_blank"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><path d="M14.5 1.5L7.2 8.8M14.5 1.5L10 14.5l-2.8-5.7L1.5 6 14.5 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Support</a></li>
+    </ul>
+    <div class="nav-profile" onclick="goShop()">
+      <img class="nav-ava-vid" src="brand/ghost-4k.png" alt=""/>
+      <span id="navUsername2">—</span>
+    </div>
+  </nav>
+  <div class="profile-content">
+    <h1 class="cab-title">Welcome back, <span id="profileTitle">—</span></h1>
+    <p class="cab-head-sub">Manage your account and subscription.</p>
+    <div id="subNotice" style="display:none;margin-top:16px;padding:12px 16px;border-radius:14px;font-size:13px;font-weight:600;align-items:center;gap:10px;"></div>
+    <div class="cab-grid">
+      <aside class="cab-card cab-side">
+        <div class="cab-user">
+          <img class="cab-ava" src="brand/ghost-4k.png" alt=""/>
+          <div class="cab-user-info">
+            <div class="cab-user-name"><span id="sideName">—</span><span class="cab-badge" id="sideBadge">Default</span></div>
+            <div class="cab-user-id" id="sideUID">User ID: —</div>
+          </div>
+          <button class="cab-logout" onclick="logout()" title="Log out" aria-label="Log out"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M6.5 2.5H4A1.5 1.5 0 0 0 2.5 4v8A1.5 1.5 0 0 0 4 13.5h2.5M10.5 11l3-3-3-3M13.5 8H6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="cab-group">Account</div>
+        <div class="cab-tabs">
+          <a class="cab-tab active"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.6v1.9M8 12.5v1.9M1.6 8h1.9M12.5 8h1.9M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M12.5 3.5l-1.3 1.3M4.8 11.2l-1.3 1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Settings</a>
+          <a class="cab-tab" id="navSupportTab" href="https://t.me/CortexVoids" target="_blank"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M2 3.8A1.8 1.8 0 0 1 3.8 2h8.4A1.8 1.8 0 0 1 14 3.8v5.4a1.8 1.8 0 0 1-1.8 1.8H7l-3.2 2.6V11H3.8A1.8 1.8 0 0 1 2 9.2V3.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Support</a>
+          <a class="cab-tab" id="btnAdmin" onclick="openAdminPanel()" style="display:none;"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M8 1.8l5 1.9v3.6c0 3.1-2 5.6-5 6.9-3-1.3-5-3.8-5-6.9V3.7l5-1.9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Admin panel</a>
+        </div>
+        <div class="cab-help">
+          <div class="cab-help-t">Need help?</div>
+          <div class="cab-help-s">Contact our support team</div>
+          <a class="cab-help-btn" href="https://t.me/CortexVoids" target="_blank"><svg viewBox="0 0 16 16" fill="none" width="14" height="14"><path d="M14.5 1.5L7.2 8.8M14.5 1.5L10 14.5l-2.8-5.7L1.5 6 14.5 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Telegram</a>
+        </div>
+      </aside>
+      <div class="cab-main">
+        <section class="cab-card">
+          <div class="cab-card-head">
+            <span class="cab-ic"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><circle cx="8" cy="5.4" r="2.7" stroke="currentColor" stroke-width="1.5"/><path d="M2.8 13.6c.7-2.4 2.8-3.8 5.2-3.8s4.5 1.4 5.2 3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <div><div class="cab-card-title">Account Details</div><div class="cab-card-sub">Your account information and security settings</div></div>
+          </div>
+          <hr class="cab-hr"/>
+          <div class="cab-row">
+            <span class="cab-ic"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M8 1.8l5 1.9v3.6c0 3.1-2 5.6-5 6.9-3-1.3-5-3.8-5-6.9V3.7l5-1.9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+            <div class="cab-row-txt"><div class="cab-row-t">Role</div><div class="cab-row-d">Your account access level</div></div>
+            <span class="cab-role" id="pRole">USER</span>
+          </div>
+          <hr class="cab-hr"/>
+          <div class="cab-facts">
+            <div class="cab-fact"><div class="cab-fact-l"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><circle cx="8" cy="5.4" r="2.7" stroke="currentColor" stroke-width="1.5"/><path d="M2.8 13.6c.7-2.4 2.8-3.8 5.2-3.8s4.5 1.4 5.2 3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Username</div><div class="cab-fact-v" id="pUsername">—</div></div>
+            <div class="cab-fact"><div class="cab-fact-l"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2.4 4.4L8 8.6l5.6-4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Email</div><div class="cab-fact-v" id="pEmail">—</div></div>
+            <div class="cab-fact"><div class="cab-fact-l"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><rect x="2" y="3.2" width="12" height="10.8" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 6.6h12M5.3 1.8v2.8M10.7 1.8v2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Registration Date</div><div class="cab-fact-v" id="pDate">—</div></div>
+            <div class="cab-fact"><div class="cab-fact-l"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><rect x="1.5" y="3.5" width="13" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="5.6" cy="7.4" r="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M8.6 6.4h3.6M8.6 9.2h2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>User ID</div><div class="cab-fact-v" id="pUID">—</div></div>
+          </div>
+        </section>
+        <div class="cab-row2">
+          <section class="cab-card">
+            <div class="cab-card-head">
+              <span class="cab-ic"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><circle cx="5.4" cy="10.6" r="3.2" stroke="currentColor" stroke-width="1.5"/><path d="M7.8 8.2l6-6M11.4 4.6l2 2M9.4 6.6l1.7 1.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+              <div><div class="cab-card-title">Subscription</div><div class="cab-card-sub">Your subscription status and expiry date</div></div>
+            </div>
+            <div class="cab-sub-line">
+              <div>
+                <div class="cab-sub-big" id="pSub">Free</div>
+                <div class="cab-sub-state"><span class="cab-dot"></span><span id="subState">Not activated</span></div>
+              </div>
+              <span class="cab-pill" id="subPill">Inactive</span>
+            </div>
+            <div class="cab-sub-meta" id="subMeta">
+              <div class="cab-sub-meta-row"><span>Plan</span><span id="subPlan">—</span></div>
+              <div class="cab-sub-meta-row"><span>Expires</span><span id="subExpires">—</span></div>
+            </div>
+            <div class="cab-sub-actions">
+              <a class="cab-sub-link" onclick="goPricing()"><span id="subExtendTxt">Get a plan</span></a>
+              <button class="cab-sub-cancel" id="subCancelBtn" onclick="cancelSubscription()">Cancel subscription</button>
+            </div>
+            <div class="cab-key-box">
+              <div class="cab-key-label">Have a subscription key? Enter it below — access is unlocked only with a valid key.</div>
+              <div class="cab-key-row">
+                <input class="cab-key-input" id="keyInput" type="text" placeholder="ETH-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="64" onkeydown="if(event.key==='Enter')activateKey()"/>
+                <button class="cab-key-btn" id="keyBtn" onclick="activateKey()">Activate</button>
+              </div>
+              <div class="cab-key-msg" id="keyMsg" style="display:none;"></div>
+            </div>
+          </section>
+          <section class="cab-card">
+            <div class="cab-card-head">
+              <span class="cab-ic"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div><div class="cab-card-title">Launcher</div><div class="cab-card-sub">Download the launcher to play with Ethereal</div></div>
+            </div>
+            <div class="cab-specs">
+              <div><div class="cab-fact-l"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><rect x="1.6" y="2.6" width="12.8" height="8.6" rx="1.8" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 14h5M8 11.4V14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>System</div><div class="cab-fact-v">Windows 10</div></div>
+              <div><div class="cab-fact-l"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><rect x="4.2" y="4.2" width="7.6" height="7.6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.4 1.6v2.4M9.6 1.6v2.4M6.4 12v2.4M9.6 12v2.4M1.6 6.4H4M1.6 9.6H4M12 6.4h2.4M12 9.6h2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Processor</div><div class="cab-fact-v">Intel / AMD</div></div>
+              <div><div class="cab-fact-l"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><rect x="1.5" y="4" width="13" height="8" rx="1.8" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 7v2M8 7v2M11.5 7v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Memory</div><div class="cab-fact-v">4 GB</div></div>
+            </div>
+            <button class="cab-btn" id="btnDownload" onclick="tryDownload()"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Download launcher</button>
+            <div class="cab-trouble">Having trouble? <a href="https://t.me/CortexVoids" target="_blank">Contact support</a></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+<!-- Admin panel modal -->
+<div id="adminModal" class="modal-overlay" style="display:none;">
+  <div class="modal-box adm-box">
+    <button class="modal-close" onclick="closeAdminPanel()">&times;</button>
+    <p class="profile-eyebrow" style="margin-bottom:6px;">ADMIN PANEL · DEV ONLY</p>
+    <h2 style="font-size:20px;font-weight:800;margin-bottom:4px;">Control center</h2>
+    <p style="font-size:12.5px;color:rgba(255,255,255,.4);margin-bottom:14px;">Manage users, subscription keys and orders. Passwords are shown nowhere, ever.</p>
+    <div class="adm-tabs">
+      <button class="adm-tab active" id="admTabUsers" onclick="adminTab('users')">Users</button>
+      <button class="adm-tab" id="admTabKeys" onclick="adminTab('keys')">Subscription keys</button>
+      <button class="adm-tab" id="admTabOrders" onclick="adminTab('orders')">Orders</button>
+    </div>
+    <div id="adminStats" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+
+    <div id="admPaneUsers">
+      <div style="overflow-x:auto;">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>UID</th><th>Username</th><th>Email</th><th>Registration</th><th>Subscription</th><th>Time left</th><th style="white-space:nowrap;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="admPaneKeys" style="display:none;">
+      <div class="adm-panel">
+        <div class="adm-panel-title" id="akFormTitle">Create keys</div>
+        <div class="adm-form">
+          <label class="adm-field"><span>Type</span>
+            <select id="akType" class="adm-input" onchange="akTypeChange()">
+              <option value="sub">Subscription (plan)</option>
+              <option value="betasub">Beta subscription</option>
+              <option value="betarole">Beta tester role</option>
+              <option value="hwid">HWID reset</option>
+              <option value="dev">Developer access</option>
+            </select>
+          </label>
+          <label class="adm-field" id="akDaysWrap"><span>Plan duration, days (999999 = lifetime)</span>
+            <input id="akDays" class="adm-input" type="number" min="1" max="999999" value="30" placeholder="30"/>
+          </label>
+          <label class="adm-field"><span>Label (optional)</span>
+            <input id="akLabel" class="adm-input" type="text" maxlength="60" placeholder="e.g. 30 days"/>
+          </label>
+          <label class="adm-field" id="akCountWrap"><span>How many keys (1-50)</span>
+            <input id="akCount" class="adm-input" type="number" min="1" max="50" value="1"/>
+          </label>
+          <label class="adm-field"><span>Bind to user (optional username; clear to unbind)</span>
+            <input id="akBound" class="adm-input" type="text" maxlength="20" list="admUserList" placeholder="empty = any user"/>
+            <datalist id="admUserList"></datalist>
+          </label>
+          <label class="adm-field"><span>Key validity, days (empty = unlimited)</span>
+            <input id="akExp" class="adm-input" type="number" min="0" max="3650" placeholder="unlimited"/>
+          </label>
+          <label class="adm-field adm-field-wide"><span>Note (optional)</span>
+            <input id="akNote" class="adm-input" type="text" maxlength="200" placeholder="internal note"/>
+          </label>
+        </div>
+        <div class="adm-form-actions">
+          <button class="adm-btn primary" id="akSubmitBtn" onclick="adminSubmitKey()">Create key(s)</button>
+          <button class="adm-btn" id="akCancelEditBtn" style="display:none;" onclick="adminCancelEdit()">Cancel edit</button>
+          <span class="adm-hint" id="akHint">Keys are generated as ETH-XXXX-XXXX-XXXX-XXXX. A key can be activated only once.</span>
+        </div>
+        <div id="akResult" class="adm-result" style="display:none;"></div>
+      </div>
+      <div style="overflow-x:auto;margin-top:14px;">
+        <table class="adm-table">
+          <thead>
+            <tr><th>Key</th><th>Type</th><th>Plan</th><th>Key valid until</th><th>Bound to</th><th>State</th><th>Used by</th><th style="white-space:nowrap;">Actions</th></tr>
+          </thead>
+          <tbody id="admKeysBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="admPaneOrders" style="display:none;">
+      <div style="overflow-x:auto;">
+        <table class="adm-table">
+          <thead>
+            <tr><th>Order</th><th>User</th><th>Plan</th><th>Amount</th><th>Method</th><th>Status</th><th>Created</th><th style="white-space:nowrap;">Actions</th></tr>
+          </thead>
+          <tbody id="admOrdersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Prize modal -->
+<div id="prizeModal" class="modal-overlay" style="display:none;">
+  <div class="modal-box" style="max-width:640px;">
+    <button class="modal-close" onclick="closePrizeModal()">&times;</button>
+    <div style="text-align:center;">
+      <p class="profile-eyebrow" style="margin-bottom:6px;">DAILY PRIZE</p>
+      <h2 style="font-size:22px;font-weight:800;margin-bottom:6px;">Pick one card</h2>
+      <p style="font-size:13px;color:rgba(255,255,255,.45);margin-bottom:24px;">A prize is hidden under one of the cards. The choice is random — good luck!</p>
+      <div id="prizeCards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:460px;margin:0 auto;"></div>
+      <div id="prizeResult" style="display:none;margin-top:22px;padding:16px;border-radius:14px;background:rgba(255,207,107,.1);border:1px solid rgba(255,207,107,.3);font-size:15px;font-weight:700;color:#ffcf6b;"></div>
+      <div id="prizeCooldown" style="display:none;margin-top:18px;font-size:13px;color:rgba(255,255,255,.4);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="authModal" style="display:none">
+  <div class="auth-screen-bg"></div>
+  <div class="auth-screen-top">
+    <a class="auth-brand" onclick="closeModal()"><img class="logo-vid" src="brand/ghost-4k.png" alt=""/>Ethereal</a>
+    <button class="auth-back" onclick="closeModal()"><svg viewBox="0 0 16 16" fill="none" width="14" height="14"><path d="M9.5 3.5L5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+  </div>
+  <div class="auth-wrap">
+    <div id="formRegister" class="auth-form">
+      <div class="auth-head">
+        <div class="auth-eyebrow"><svg viewBox="0 0 16 16" fill="none" width="13" height="13"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Join Ethereal</div>
+        <h1 class="auth-title">Create your<br/>account.</h1>
+      </div>
+      <div class="auth-fields">
+        <div class="auth-field">
+          <label class="auth-label" for="regUsername"><svg viewBox="0 0 16 16" fill="none" width="14" height="14"><circle cx="8" cy="5.4" r="2.7" stroke="currentColor" stroke-width="1.5"/><path d="M2.8 13.6c.7-2.4 2.8-3.8 5.2-3.8s4.5 1.4 5.2 3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Username</label>
+          <input class="auth-input" type="text" id="regUsername" placeholder="Choose a username" autocomplete="username" pattern="[A-Za-z0-9_]{3,20}" oninput="this.value=this.value.replace(/[^A-Za-z0-9_]/g,'')" onkeydown="if(event.key==='Enter')register()"/>
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="regEmail"><svg viewBox="0 0 16 16" fill="none" width="14" height="14"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2.4 4.4L8 8.6l5.6-4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Email</label>
+          <input class="auth-input" type="email" id="regEmail" placeholder="Enter your email" autocomplete="email" onkeydown="if(event.key==='Enter')register()"/>
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="regPassword"><svg viewBox="0 0 16 16" fill="none" width="14" height="14"><rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Password</label>
+          <div class="auth-pass">
+            <input class="auth-input" type="password" id="regPassword" placeholder="••••••••••••" autocomplete="new-password" onkeydown="if(event.key==='Enter')register()"/>
+            <button type="button" class="auth-eye" onclick="togglePass('regPassword',this)" tabindex="-1" aria-label="Show password"><span class="eye-show"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M1.5 8C3 5.2 5.3 3.7 8 3.7S13 5.2 14.5 8C13 10.8 10.7 12.3 8 12.3S3 10.8 1.5 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.1" fill="currentColor"/></svg></span><span class="eye-hide"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M1.5 8C3 5.2 5.3 3.7 8 3.7S13 5.2 14.5 8C13 10.8 10.7 12.3 8 12.3S3 10.8 1.5 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2.6 2.6l10.8 10.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button>
+          </div>
+        </div>
+        <div class="error-msg" id="regError"></div>
+      </div>
+      <div class="auth-actions">
+        <div class="auth-sep"><span>Continue</span></div>
+        <button class="auth-btn" onclick="register()">Sign up</button>
+        <button class="auth-secondary" onclick="switchForm('login')">Already have an account? <b>Sign in.</b></button>
+      </div>
+    </div>
+    <div id="formLogin" class="auth-form" style="display:none">
+      <div class="auth-head">
+        <div class="auth-eyebrow"><svg viewBox="0 0 16 16" fill="none" width="13" height="13"><path d="M6.5 3H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13h2.5M10.5 11l3-3-3-3M13.5 8H6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Sign in to Ethereal</div>
+        <h1 class="auth-title">Welcome back.</h1>
+      </div>
+      <div class="auth-fields">
+        <div class="auth-field">
+          <label class="auth-label" for="loginUsername"><svg viewBox="0 0 16 16" fill="none" width="14" height="14"><circle cx="8" cy="5.4" r="2.7" stroke="currentColor" stroke-width="1.5"/><path d="M2.8 13.6c.7-2.4 2.8-3.8 5.2-3.8s4.5 1.4 5.2 3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Username</label>
+          <input class="auth-input" type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username" onkeydown="if(event.key==='Enter')login()"/>
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="loginPassword"><svg viewBox="0 0 16 16" fill="none" width="14" height="14"><rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Password</label>
+          <div class="auth-pass">
+            <input class="auth-input" type="password" id="loginPassword" placeholder="••••••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"/>
+            <button type="button" class="auth-eye" onclick="togglePass('loginPassword',this)" tabindex="-1" aria-label="Show password"><span class="eye-show"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M1.5 8C3 5.2 5.3 3.7 8 3.7S13 5.2 14.5 8C13 10.8 10.7 12.3 8 12.3S3 10.8 1.5 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.1" fill="currentColor"/></svg></span><span class="eye-hide"><svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M1.5 8C3 5.2 5.3 3.7 8 3.7S13 5.2 14.5 8C13 10.8 10.7 12.3 8 12.3S3 10.8 1.5 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2.6 2.6l10.8 10.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button>
+          </div>
+        </div>
+        <div class="error-msg" id="loginError">Invalid username or password</div>
+      </div>
+      <div class="auth-actions">
+        <div class="auth-sep"><span>Continue</span></div>
+        <button class="auth-btn" onclick="login()">Sign in</button>
+        <button class="auth-secondary" onclick="switchForm('register')">No account? <b>Sign up.</b></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="buyModal" style="display:none" onclick="if(event.target.id==='buyModal')closeBuyModal()">
+  <div class="checkout-box">
+    <button class="modal-close" onclick="closeBuyModal()">&#215;</button>
+    <div id="checkoutMain">
+      <div class="checkout-summary">
+        <span class="checkout-name" id="buyProductName">—</span>
+        <span class="checkout-total" id="buyPriceFinal">—</span>
+      </div>
+      <hr class="checkout-hr"/>
+      <div class="checkout-body">
+        <div class="checkout-field">
+          <label class="checkout-label">Payment method</label>
+          <div class="pay-list" id="payMethodList"></div>
+        </div>
+        <div class="checkout-field">
+          <label class="checkout-label" for="buyEmail">Email</label>
+          <input class="checkout-input" id="buyEmail" type="email" placeholder="name@mail.com" autocomplete="email"/>
+        </div>
+        <div class="checkout-field">
+          <label class="checkout-label" for="buyPromoInput">Promo code</label>
+          <div class="checkout-promo-row">
+            <input class="checkout-input" id="buyPromoInput" type="text" placeholder="Enter promo code" onkeydown="if(event.key==='Enter')applyPromo()"/>
+            <button class="checkout-apply" onclick="applyPromo()">Apply</button>
+          </div>
+        </div>
+        <div class="promo-ok" id="buyPromoOk"></div>
+        <div class="promo-err" id="buyPromoErr"></div>
+        <button class="checkout-pay" id="buyConfirmBtn" onclick="confirmBuy()" disabled>Pay</button>
+      </div>
+    </div>
+    <div class="checkout-steps" id="checkoutSteps">
+      <div>
+        <div class="steps-title">Finish your payment</div>
+        <div class="steps-sub" id="stepsSub"></div>
+      </div>
+      <ol class="steps-list" id="stepsList"></ol>
+      <a class="checkout-pay" id="stepsLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open payment</a>
+      <button class="checkout-pay ghost" id="paidBtn" onclick="paidNow()">I've paid — activate my plan</button>
+      <div class="steps-note">Not paying right now? Close this window — the order will be canceled automatically.</div>
+    </div>
+
+    <div class="checkout-done" id="checkoutDoneEl" style="display:none;">
+      <div class="checkout-done-ic"><svg viewBox="0 0 24 24" fill="none" width="26" height="26"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="checkout-done-t">Payment successful</div>
+      <div class="checkout-done-s" id="checkoutDoneText">Your plan is now active.</div>
+      <button class="checkout-pay" onclick="closeBuyModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script type="module">
+// ══════════════════════════════════════════════════════════════
+// OWN BACKEND — server.js (Node, zero deps). Run:  node server.js
+// REST API + JSON database (data/db.json). Session token in localStorage.
+// ═════════════════════════════════════════════════════════════════
+var authToken="";
+try{authToken=localStorage.getItem("ethereal_token")||"";}catch(e){}
+function setSessionToken(t){
+  authToken=t||"";
+  try{ if(t) localStorage.setItem("ethereal_token",t); else localStorage.removeItem("ethereal_token"); }catch(e){}
+}
+var PAGES_STATIC=true;
+var API_BASE="";
+async function api(pathname, body, method){
+  if(PAGES_STATIC) throw new Error("GitHub Pages preview: accounts, keys and payments need the main backend (not connected here).");
+  var res;
+  try{
+    res=await fetch(API_BASE+"/api/"+pathname,{
+      method:method||(body?"POST":"GET"),
+      headers:Object.assign({"Content-Type":"application/json"},authToken?{"Authorization":"Bearer "+authToken}:{}),
+      body:body?JSON.stringify(body):undefined
+    });
+  }catch(e){
+    throw new Error("Server unavailable — start it with: node server.js");
+  }
+  var data={}; try{data=await res.json();}catch(e){}
+  if(!res.ok){var er=new Error(data.error||"Something went wrong, try again");er.status=res.status;er.errCode=data.code||String(res.status);er.code=Number(data.code)||res.status;throw er;}
+  return data;
+}
+
+
+var CHECK_SVG='<svg viewBox="0 0 16 16" fill="none" width="14" height="14" style="vertical-align:-2px;margin-right:5px"><path d="M3 8.5L6.2 12L13 4" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var BELL_SVG='<svg viewBox="0 0 24 24" fill="none" width="17" height="17" style="flex-shrink:0"><path d="M12 3a5 5 0 0 0-5 5v3.5c0 .7-.3 1.4-.8 1.9L5 15h14l-1.2-1.6c-.5-.5-.8-1.2-.8-1.9V8a5 5 0 0 0-5-5Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+function dayWord(n){
+  n=Math.abs(n);
+  if(n===1) return "day";
+  return "days";
+}
+function launchConfetti(){
+  var colors=["#a789ff","#b9aaff","#4dff9b","#ffcf6b","#ff6b9b","#ffffff"];
+  var count=70;
+  for(var i=0;i<count;i++){
+    var el=document.createElement("div");
+    el.className="confetti-piece";
+    var size=Math.random()*7+5;
+    var isCircle=Math.random()>.5;
+    el.style.left=(Math.random()*100)+"vw";
+    el.style.width=size+"px";
+    el.style.height=(isCircle?size:size*.4)+"px";
+    el.style.background=colors[Math.floor(Math.random()*colors.length)];
+    el.style.borderRadius=isCircle?"50%":"2px";
+    el.style.setProperty("--dx",(Math.random()*200-100)+"px");
+    el.style.setProperty("--rot",(Math.random()*720-360)+"deg");
+    var dur=Math.random()*1.6+1.8;
+    el.style.animationDuration=dur+"s";
+    el.style.animationDelay=(Math.random()*.3)+"s";
+    document.body.appendChild(el);
+    (function(node,ms){setTimeout(function(){node.remove();},ms*1000+400);})(el,dur+.3);
+  }
+}
+// ── PARTICLES ──
+(function(){
+  var c=document.getElementById("particles");
+  for(var i=0;i<26;i++){
+    var p=document.createElement("div");p.className="p";
+    var sz=Math.random()*4+2;
+    p.style.cssText=["left:"+(Math.random()*100)+"%","bottom:"+(Math.random()*30)+"px","width:"+sz+"px","height:"+sz+"px","--d:"+(Math.random()*160-80)+"px","animation-duration:"+(Math.random()*13+9)+"s","animation-delay:"+(Math.random()*15)+"s","background:rgba("+(Math.random()>.5?"255,255,255":"214,220,235")+","+(Math.random()*.4+.2)+")","box-shadow:0 0 6px rgba(255,255,255,.25)"].join(";");
+    c.appendChild(p);
+  }
+})();
+
+// ── CARD TILT ──
+document.querySelectorAll(".card").forEach(function(card){
+  card.addEventListener("mousemove",function(e){
+    var r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform="translateY(-6px) rotateX("+(-y*9)+"deg) rotateY("+(x*9)+"deg)";
+  });
+  card.addEventListener("mouseleave",function(){card.style.transform="";});
+});
+
+// ── SCROLL NAV ──
+function scrollTo0(id){
+  var el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:"smooth"});
+}
+
+// ── AUTH ──
+// ── DOWNLOAD ──
+// Put the link to the file here (or a path next to index.html, e.g. "Ethereal-Setup.exe").
+// While LAUNCHER_URL is empty — a notification is shown instead of the real file.
+var LAUNCHER_URL="";
+var LAUNCHER_FILE="/dl/Ethereal-Setup.exe";
+
+function refreshDownloadGate(){
+  var note=document.getElementById("dlNote");
+  if(!note) return;
+  if(currentUser){
+    note.className="dl-note";
+    note.textContent="Access unlocked for " + currentUser.username + " — download right away.";
+  }else{
+    note.className="dl-note locked";
+    note.innerHTML="To download — <a onclick=\"openModal('register')\">sign up</a> or <a onclick=\"openModal('login')\">log in</a>. Registration is free.";
+  }
+}
+
+function startDownload(){
+  if(!LAUNCHER_URL){
+    showToast(CHECK_SVG + "Loading the launcher...", "ok");
+    return;
+  }
+  var a=document.createElement("a");
+  a.href=LAUNCHER_URL;
+  a.download=LAUNCHER_FILE;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast(CHECK_SVG + "Download started", "ok");
+}
+
+function tryDownload(){
+  if(!currentUser){
+    var gate=document.getElementById("authGate");
+    if(gate){
+      gate.style.display="block";
+      gate.style.animation="none";
+      gate.style.border="1px solid rgba(167,137,255,.5)";
+      setTimeout(function(){ gate.style.border="1px solid rgba(167,137,255,.2)"; },1500);
+    }
+    document.getElementById("sectionProducts").scrollIntoView({behavior:"smooth"});
+    showToast("Register or log in first", "err");
+    openModal("register");
+    return;
+  }
+  startDownload();
+}
+var currentUser=null;
+var EMAIL_RE=/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+var USERNAME_RE=/^[A-Za-z0-9_]{3,20}$/;
+
+// Subscription, prize and promo state are managed by the backend (server.js).
+async function saveCurrentUser(){}
+
+function todayStr(){var d=new Date();return("0"+d.getDate()).slice(-2)+"."+("0"+(d.getMonth()+1)).slice(-2)+"."+d.getFullYear();}
+
+function openModal(t){document.getElementById("authModal").style.display="flex";switchForm(t);}
+function closeModal(){document.getElementById("authModal").style.display="none";}
+function togglePass(id,btn){
+  var el=document.getElementById(id);
+  var show=el.type==="password";
+  el.type=show?"text":"password";
+  btn.classList.toggle("on",show);
+}
+function switchForm(t){
+  document.getElementById("formRegister").style.display=t==="register"?"":"none";
+  document.getElementById("formLogin").style.display=t==="login"?"":"none";
+  document.getElementById("regError").style.display="none";
+  document.getElementById("loginError").style.display="none";
+}
+
+async function register(){
+  var u=document.getElementById("regUsername").value.trim();
+  var e=document.getElementById("regEmail").value.trim();
+  var p=document.getElementById("regPassword").value.trim();
+  var err=document.getElementById("regError");
+  if(!u||!e||!p){err.textContent="Fill in all fields";err.style.display="block";return;}
+  if(!USERNAME_RE.test(u)){err.textContent="Username: only English letters, digits and _ (3-20 characters)";err.style.display="block";return;}
+  if(!EMAIL_RE.test(e)){err.textContent="Enter a real email (e.g. name@mail.com)";err.style.display="block";return;}
+  if(p.length<6){err.textContent="Password must be at least 6 characters";err.style.display="block";return;}
+  try{
+    var d=await api("register",{username:u,email:e,password:p});
+    setSessionToken(d.token);
+    applySession(d.user);
+    closeModal();
+  }catch(er){
+    err.textContent=er.message||"Something went wrong, try again";err.style.display="block";
+  }
+}
+
+async function login(){
+  var u=document.getElementById("loginUsername").value.trim();
+  var p=document.getElementById("loginPassword").value.trim();
+  var err=document.getElementById("loginError");
+  if(!u||!p){err.textContent="Fill in all fields";err.style.display="block";return;}
+  try{
+    var d=await api("login",{username:u,password:p});
+    setSessionToken(d.token);
+    applySession(d.user);
+    closeModal();
+  }catch(er){
+    err.textContent=er.message||"Invalid username or password";err.style.display="block";
+  }
+}
+
+async function logout(){
+  try{ await api("logout",{}); }catch(e){}
+  setSessionToken("");
+  currentUser=null;
+  setLoggedOut();
+  goShop();
+}
+
+function escHtml(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});
+}
+function fmtDT(ts){
+  if(!ts) return "—";
+  var d=new Date(ts);
+  return ("0"+d.getDate()).slice(-2)+"."+("0"+(d.getMonth()+1)).slice(-2)+"."+d.getFullYear()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+}
+var admTabName="users";
+var admKeys=[],admOrders=[],admEditHash="";
+function adminTab(name){
+  if(["users","keys","orders"].indexOf(name)<0) name="users";
+  admTabName=name;
+  ["Users","Keys","Orders"].forEach(function(n){
+    var on=n.toLowerCase()===name;
+    var t=document.getElementById("admTab"+n), p=document.getElementById("admPane"+n);
+    if(t) t.classList.toggle("active",on);
+    if(p) p.style.display=on?"":"none";
+  });
+  if(name==="keys") loadAdminKeys();
+  if(name==="orders") loadAdminOrders();
+}
+async function openAdminPanel(){
+  if(!isAdminUser(currentUser)) return;
+  document.getElementById("adminModal").style.display="flex";
+  adminResetKeyForm();
+  adminTab(admTabName);
+  await loadAdminUsers();
+}
+function closeAdminPanel(){document.getElementById("adminModal").style.display="none";}
+
+async function loadAdminUsers(){
+  var body=document.getElementById("adminTableBody");
+  body.innerHTML='<tr><td colspan="7" style="padding:14px 10px;color:rgba(255,255,255,.4)">Loading…</td></tr>';
+  var allUsers=[];
+  try{
+    var ad=await api("admin/users"); allUsers=ad.users||[];
+  }catch(e){
+    body.innerHTML="";
+    showToast(e.message||"No access to the user list","err");
+    if(e.status===401||e.status===403) closeAdminPanel();
+    return;
+  }
+  allUsers.sort(function(a,b){ return (a.regDate||"").localeCompare(b.regDate||""); });
+  var dl=document.getElementById("admUserList");
+  if(dl) dl.innerHTML=allUsers.map(function(u){return '<option value="'+escHtml(u.username)+'"></option>';}).join("");
+  var totalUsers=allUsers.length;
+  var activeSubs=allUsers.filter(function(u){return u.hasSub;}).length;
+  var statsEl=document.getElementById("adminStats");
+  statsEl.innerHTML=
+    '<span style="background:rgba(167,137,255,.12);border:1px solid rgba(167,137,255,.25);border-radius:8px;padding:4px 12px;font-size:12px;font-weight:700;color:#a789ff;">'+totalUsers+' users</span>'+
+    '<span style="background:rgba(77,255,155,.1);border:1px solid rgba(77,255,155,.25);border-radius:8px;padding:4px 12px;font-size:12px;font-weight:700;color:#4dff9b;">'+activeSubs+' with a subscription</span>';
+  body.innerHTML="";
+  allUsers.forEach(function(u){
+    var dlft=daysLeftFor(u);
+    var subText,subColor;
+    if(u.hasSub){ subText=u.subLabel; subColor="#4dff9b"; }
+    else { subText="—"; subColor="rgba(255,255,255,.35)"; }
+    var leftText=u.hasSub?(u.subForever?"∞":Math.max(dlft,0)):"—";
+    var tr=document.createElement("tr");
+    if(u.banned) tr.className="muted";
+    tr.innerHTML=
+      '<td style="color:rgba(255,255,255,.4);font-size:11px;" title="'+escHtml(u.uid)+'">'+(u.uidNum!=null?u.uidNum:"—")+'</td>'+
+      '<td style="color:#a789ff;font-weight:600">'+(u.banned?"[banned] ":"")+escHtml(u.username)+'</td>'+
+      '<td>'+escHtml(u.email)+'</td>'+
+      '<td style="color:rgba(255,255,255,.5)">'+escHtml(u.regDate)+'</td>'+
+      '<td style="color:'+subColor+'">'+escHtml(subText)+'</td>'+
+      '<td>'+leftText+'</td>'+
+      '<td>'+adminActionsHtml(u)+'</td>';
+    body.appendChild(tr);
+  });
+}
+
+function adminActionsHtml(u){
+  var btns='';
+  var btnStyle='border:none;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:"Inter",sans-serif;transition:all .2s;margin-right:4px;';
+  btns+='<button style="'+btnStyle+'background:rgba(167,137,255,.15);color:#a789ff;" onclick="adminGrant(\''+u.uid+'\',30,\'30 days\');event.stopPropagation()">+30d</button>';
+  btns+='<button style="'+btnStyle+'background:rgba(77,255,155,.12);color:#4dff9b;" onclick="adminGrant(\''+u.uid+'\',999999,\'Forever\');event.stopPropagation()">∞</button>';
+  btns+='<button style="'+btnStyle+'background:rgba(255,190,60,.1);color:#ffcf6b;" onclick="adminRevoke(\''+u.uid+'\');event.stopPropagation()">Revoke</button>';
+  if(u.banned){
+    btns+='<button style="'+btnStyle+'background:rgba(77,255,155,.1);color:#4dff9b;" onclick="adminUnban(\''+u.uid+'\');event.stopPropagation()">Unban</button>';
+  } else {
+    btns+='<button style="'+btnStyle+'background:rgba(255,80,80,.12);color:#ff6b6b;" onclick="adminBan(\''+u.uid+'\');event.stopPropagation()">Ban</button>';
+  }
+  return btns;
+}
+
+async function adminGrant(uid,days,label){
+  try{
+    var d=await api("admin/user",{uid:uid,action:"grant",days:days,label:label});
+    showToast(CHECK_SVG+"Granted subscription: "+escHtml(label)+" → "+escHtml(d.user.username), "ok");
+    loadAdminUsers();
+  }catch(e){ showToast(escHtml(e.message||"Access error"),"err"); }
+}
+async function adminRevoke(uid){
+  try{
+    var d=await api("admin/user",{uid:uid,action:"revoke"});
+    showToast("Subscription revoked → "+escHtml(d.user.username), "err");
+    loadAdminUsers();
+  }catch(e){ showToast(escHtml(e.message||"Access error"),"err"); }
+}
+async function adminBan(uid){
+  try{
+    var d=await api("admin/user",{uid:uid,action:"ban"});
+    showToast(escHtml(d.user.username)+" banned", "err");
+    loadAdminUsers();
+  }catch(e){ showToast(escHtml(e.message||"Access error"),"err"); }
+}
+async function adminUnban(uid){
+  try{
+    var d=await api("admin/user",{uid:uid,action:"unban"});
+    showToast(CHECK_SVG+escHtml(d.user.username)+" unbanned", "ok");
+    loadAdminUsers();
+  }catch(e){ showToast(escHtml(e.message||"Access error"),"err"); }
+}
+
+// ── admin: subscription keys ──
+function akTypeChange(){
+  var t=document.getElementById("akType").value;
+  var isSub=(t==="sub"||t==="betasub");
+  var dw=document.getElementById("akDaysWrap"), dd=document.getElementById("akDays");
+  if(dw) dw.style.display=isSub?"":"none";
+  if(dd) dd.disabled=!isSub;
+}
+function adminResetKeyForm(){
+  admEditHash="";
+  document.getElementById("akFormTitle").textContent="Create keys";
+  document.getElementById("akSubmitBtn").textContent="Create key(s)";
+  document.getElementById("akCancelEditBtn").style.display="none";
+  var ty=document.getElementById("akType"); ty.disabled=false; ty.value="sub";
+  document.getElementById("akDays").value="30";
+  document.getElementById("akLabel").value="";
+  document.getElementById("akCount").value="1";
+  document.getElementById("akBound").value="";
+  document.getElementById("akExp").value="";
+  document.getElementById("akNote").value="";
+  document.getElementById("akCountWrap").style.display="";
+  akTypeChange();
+}
+function adminStartEdit(hash){
+  var k=admKeys.filter(function(x){return x.hash===hash;})[0];
+  if(!k) return;
+  admEditHash=hash;
+  document.getElementById("akFormTitle").textContent="Edit key "+k.key;
+  document.getElementById("akSubmitBtn").textContent="Save changes";
+  document.getElementById("akCancelEditBtn").style.display="";
+  var ty=document.getElementById("akType"); ty.value=k.type; ty.disabled=true;
+  document.getElementById("akDays").value=k.days||30;
+  document.getElementById("akLabel").value=k.label||"";
+  document.getElementById("akCountWrap").style.display="none";
+  document.getElementById("akBound").value=k.boundTo||"";
+  document.getElementById("akExp").value=k.expiresAt?Math.max(1,Math.ceil((k.expiresAt-Date.now())/86400000)):"";
+  document.getElementById("akNote").value=k.note||"";
+  akTypeChange();
+  var pane=document.getElementById("admPaneKeys");
+  if(pane && pane.scrollIntoView) pane.scrollIntoView({block:"start"});
+}
+function adminCancelEdit(){ adminResetKeyForm(); }
+async function adminSubmitKey(){
+  var btn=document.getElementById("akSubmitBtn");
+  var type=document.getElementById("akType").value;
+  var isSub=(type==="sub"||type==="betasub");
+  var payload={
+    type:type,
+    days:isSub?document.getElementById("akDays").value:0,
+    label:document.getElementById("akLabel").value.trim(),
+    boundTo:document.getElementById("akBound").value.trim(),
+    expiresInDays:document.getElementById("akExp").value.trim(),
+    note:document.getElementById("akNote").value.trim()
+  };
+  btn.disabled=true;
+  try{
+    if(admEditHash){
+      payload.hash=admEditHash;
+      payload.action="update";
+      if(payload.expiresInDays==="") payload.expiresInDays=0;
+      await api("admin/keys/action",payload);
+      showToast(CHECK_SVG+"Key updated","ok");
+      adminResetKeyForm();
+      loadAdminKeys();
+    } else {
+      payload.count=document.getElementById("akCount").value;
+      var res=await api("admin/keys",payload);
+      var created=res.created||[];
+      var box=document.getElementById("akResult");
+      box.style.display="flex";
+      box.innerHTML='<div style="font-weight:700">'+created.length+' key(s) created — copy and send to the buyer:</div>'+created.map(function(k){
+        return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="adm-key" style="color:#eafff3">'+escHtml(k.key)+'</span><button class="adm-btn" style="padding:3px 9px;font-size:11px" onclick="admCopy(\''+escHtml(k.key)+'\',this)">Copy</button></div>';
+      }).join("");
+      renderAdminKeys(res.keys||[]);
+      document.getElementById("akLabel").value="";
+      document.getElementById("akNote").value="";
+      showToast(CHECK_SVG+created.length+" key(s) created","ok");
+    }
+  }catch(e){
+    showToast(escHtml(e.message||"Key error"),"err");
+  }
+  btn.disabled=false;
+}
+function admCopy(text){
+  var done=function(){ showToast(CHECK_SVG+"Copied: "+escHtml(text),"ok"); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ window.prompt("Copy the key:",text); });
+  } else { window.prompt("Copy the key:",text); }
+}
+function keyStateTag(state){
+  return '<span class="adm-tag '+escHtml(state)+'">'+escHtml(state)+'</span>';
+}
+function renderAdminKeys(list){
+  admKeys=list||[];
+  var body=document.getElementById("admKeysBody");
+  if(!admKeys.length){ body.innerHTML='<tr><td colspan="8" style="padding:16px 10px;color:rgba(255,255,255,.4)">No keys yet. Create the first one above.</td></tr>'; return; }
+  body.innerHTML=admKeys.map(function(k){
+    var plan=(k.type==="sub"||k.type==="betasub")?(k.days>=999999?"Lifetime":k.days+" days"):"—";
+    var valid=k.expiresAt?fmtDT(k.expiresAt):"unlimited";
+    var bound=k.boundTo?escHtml(k.boundTo):'<span style="opacity:.4">any</span>';
+    var used=k.usedBy?(escHtml(k.usedByName||k.usedBy.slice(0,8))+"<br/><span style=\"font-size:11px;opacity:.5\">"+fmtDT(k.usedAt)+"</span>"):"—";
+    var btns="";
+    if(k.state==="disabled") btns+='<button class="adm-btn ok" style="padding:4px 9px;font-size:11px;margin-right:4px" onclick="adminKeyAction(\''+k.hash+'\',\'enable\')">Enable</button>';
+    else btns+='<button class="adm-btn warn" style="padding:4px 9px;font-size:11px;margin-right:4px" onclick="adminKeyAction(\''+k.hash+'\',\'disable\')">Disable</button>';
+    btns+='<button class="adm-btn" style="padding:4px 9px;font-size:11px;margin-right:4px" onclick="adminStartEdit(\''+k.hash+'\')">Edit</button>';
+    btns+='<button class="adm-btn" style="padding:4px 9px;font-size:11px;margin-right:4px" onclick="admCopy(\''+escHtml(k.key)+'\')">Copy</button>';
+    btns+='<button class="adm-btn danger" style="padding:4px 9px;font-size:11px" onclick="adminKeyAction(\''+k.hash+'\',\'delete\')">Delete</button>';
+    return '<tr'+(k.state==="disabled"||k.state==="expired"?' class="muted"':'')+'>'+
+      '<td><span class="adm-key">'+escHtml(k.key)+'</span>'+(k.note?'<div style="font-size:11px;opacity:.45;margin-top:2px">'+escHtml(k.note)+'</div>':'')+'</td>'+
+      '<td>'+escHtml(k.type)+'</td>'+
+      '<td>'+escHtml(plan)+'<div style="font-size:11px;opacity:.45">'+escHtml(k.label||"")+'</div></td>'+
+      '<td>'+valid+'</td>'+
+      '<td>'+bound+'</td>'+
+      '<td>'+keyStateTag(k.state)+'</td>'+
+      '<td>'+used+'</td>'+
+      '<td style="white-space:nowrap">'+btns+'</td>'+
+    '</tr>';
+  }).join("");
+}
+async function loadAdminKeys(){
+  try{
+    var d=await api("admin/keys");
+    renderAdminKeys(d.keys||[]);
+  }catch(e){ showToast(escHtml(e.message||"Cannot load keys"),"err"); }
+}
+async function adminKeyAction(hash,action){
+  if(action==="delete" && !confirm("Delete this key permanently? It will stop working immediately.")) return;
+  try{
+    await api("admin/keys/action",{hash:hash,action:action});
+    showToast(CHECK_SVG+"Key "+action+"d","ok");
+    if(admEditHash===hash && action==="delete") adminResetKeyForm();
+    loadAdminKeys();
+  }catch(e){ showToast(escHtml(e.message||"Key error"),"err"); }
+}
+
+// ── admin: orders ──
+function orderStateTag(st){
+  var cls=st==="paid"?"paid":(st==="awaiting_review"?"review":(st==="canceled"?"canceled":"pending"));
+  return '<span class="adm-tag '+cls+'">'+escHtml(String(st||"").replace("_"," "))+'</span>';
+}
+function renderAdminOrders(list){
+  admOrders=list||[];
+  var body=document.getElementById("admOrdersBody");
+  if(!admOrders.length){ body.innerHTML='<tr><td colspan="8" style="padding:16px 10px;color:rgba(255,255,255,.4)">No orders yet.</td></tr>'; return; }
+  body.innerHTML=admOrders.map(function(o){
+    var btns="";
+    if(o.status==="pending"||o.status==="awaiting_review"){
+      btns+='<button class="adm-btn ok" style="padding:4px 9px;font-size:11px;margin-right:4px" onclick="adminOrderAction(\''+escHtml(o.id)+'\',\'confirm\')">Confirm</button>';
+      btns+='<button class="adm-btn danger" style="padding:4px 9px;font-size:11px" onclick="adminOrderAction(\''+escHtml(o.id)+'\',\'cancel\')">Cancel</button>';
+    } else btns='<span style="opacity:.4">—</span>';
+    return '<tr>'+
+      '<td><span class="adm-key" style="color:rgba(255,255,255,.7)">'+escHtml(o.id)+'</span>'+(o.promoCode?'<div style="font-size:11px;opacity:.45">promo '+escHtml(o.promoCode)+'</div>':'')+'</td>'+
+      '<td style="color:#a789ff;font-weight:600">'+escHtml(o.username||"—")+'</td>'+
+      '<td>'+escHtml(o.planName)+'</td>'+
+      '<td>'+escHtml(o.amount)+' ₽</td>'+
+      '<td>'+escHtml(o.methodName)+'</td>'+
+      '<td>'+orderStateTag(o.status)+'</td>'+
+      '<td>'+fmtDT(o.createdAt)+'</td>'+
+      '<td style="white-space:nowrap">'+btns+'</td>'+
+    '</tr>';
+  }).join("");
+}
+async function loadAdminOrders(){
+  try{
+    var d=await api("admin/orders");
+    renderAdminOrders(d.orders||[]);
+  }catch(e){ showToast(escHtml(e.message||"Cannot load orders"),"err"); }
+}
+async function adminOrderAction(id,action){
+  if(action==="confirm" && !confirm("Confirm this payment? The plan will be added to the user's account.")) return;
+  try{
+    await api("admin/order",{id:id,action:action});
+    showToast(CHECK_SVG+"Order "+(action==="confirm"?"confirmed":"canceled"),"ok");
+    loadAdminOrders();
+    loadAdminUsers();
+  }catch(e){ showToast(escHtml(e.message||"Order error"),"err"); }
+}
+
+function isDevUser(u){
+  return !!(u && (u.role==="dev" || u.role==="beta"));
+}
+function isAdminUser(u){
+  return !!(u && u.role==="dev");
+}
+
+function isBetaActive(u){
+  if(isDevUser(u)) return true;
+  if(!u || !u.hasBeta) return false;
+  if(u.betaForever) return true;
+  return !!(u.betaExpiry && u.betaExpiry>Date.now());
+}
+
+
+function daysLeftFor(u){
+  if(u.subForever) return Infinity;
+  if(!u.subExpiry) return 0;
+  return Math.ceil((u.subExpiry-Date.now())/86400000);
+}
+
+function setSub(big,state,pill,tone){
+  var b=document.getElementById("pSub");
+  b.textContent=big;
+  b.className="cab-sub-big"+(tone?" "+tone:"");
+  document.getElementById("subState").textContent=state;
+  var p=document.getElementById("subPill");
+  p.textContent=pill;
+  p.className="cab-pill"+(tone?" "+tone:"");
+}
+
+function fmtDateShort(ts){
+  var d=new Date(ts);
+  return ("0"+d.getDate()).slice(-2)+"."+("0"+(d.getMonth()+1)).slice(-2)+"."+d.getFullYear();
+}
+function renderSubManage(){
+  var meta=document.getElementById("subMeta");
+  if(!meta) return;
+  var planEl=document.getElementById("subPlan"),expEl=document.getElementById("subExpires");
+  var cancelBtn=document.getElementById("subCancelBtn"),extendTxt=document.getElementById("subExtendTxt");
+  var u=currentUser||{};
+  if(u.hasSub && !isDevUser(u)){
+    meta.style.display="flex";
+    planEl.textContent=u.subLabel||"—";
+    expEl.textContent=u.subForever?"Never":(u.subExpiry?fmtDateShort(u.subExpiry):"—");
+    cancelBtn.style.display="inline-flex";
+    if(extendTxt) extendTxt.textContent="Extend plan";
+  } else {
+    meta.style.display="none";
+    cancelBtn.style.display="none";
+    if(extendTxt) extendTxt.textContent="Get a plan";
+  }
+}
+
+function renderSupportTab(){
+  var tab=document.getElementById("navSupportTab");
+  if(!tab) return;
+  var staff=currentUser && isAdminUser(currentUser);
+  if(staff){
+    tab.removeAttribute("href");
+    tab.removeAttribute("target");
+    tab.onclick=function(){ openAdminPanel(); };
+    tab.title="Open the support admin panel";
+  } else {
+    tab.onclick=null;
+    tab.removeAttribute("title");
+    tab.setAttribute("href","https://t.me/CortexVoids");
+    tab.setAttribute("target","_blank");
+  }
+}
+
+function refreshProfile(){
+  if(!currentUser) return;
+  renderSupportTab();
+  document.getElementById("profileTitle").textContent=currentUser.username;
+  document.getElementById("sideName").textContent=currentUser.username;
+  document.getElementById("sideUID").textContent="User ID: "+(currentUser.uidNum!=null?currentUser.uidNum:"—");
+  document.getElementById("sideBadge").textContent=currentUser.role==="dev"?"Developer":(currentUser.role==="beta"?"Beta Tester":"Default");
+  document.getElementById("pUID").textContent=(currentUser.uidNum!=null?currentUser.uidNum:"—");
+  document.getElementById("pUsername").textContent=currentUser.username;
+  document.getElementById("pEmail").textContent=currentUser.email;
+  document.getElementById("pDate").textContent=currentUser.regDate;
+  var subEl=document.getElementById("pSub");
+  var dlBtn=document.getElementById("btnDownload");
+  var notice=document.getElementById("subNotice");
+  var roleEl=document.getElementById("pRole");
+  var isDev=isDevUser(currentUser);
+  dlBtn.style.display="flex"; // the download button is available to all registered users
+
+  if(currentUser.role==="dev"){
+    roleEl.textContent="DEV";
+    roleEl.style.color="#ff3b3b";
+    roleEl.style.fontWeight="800";
+    roleEl.style.textShadow="0 0 12px rgba(255,59,59,.5)";
+  } else if(currentUser.role==="beta"){
+    roleEl.textContent="BETA-TEST";
+    roleEl.style.color="#b967ff";
+    roleEl.style.fontWeight="800";
+    roleEl.style.textShadow="0 0 12px rgba(185,103,255,.5)";
+  } else {
+    roleEl.textContent="USER";
+    roleEl.style.color="";
+    roleEl.style.fontWeight="";
+    roleEl.style.textShadow="";
+  }
+
+  // DEV/BETA-TEST get full access automatically, without a real subscription
+  if(isDev){
+    setSub("Full access",currentUser.role==="beta"?"BETA-TEST status":"DEV status","Active","green");
+    notice.style.display="none";
+    document.getElementById("btnAdmin").style.display=isAdminUser(currentUser)?"flex":"none";
+    renderSubManage();
+    return;
+  }
+  document.getElementById("btnAdmin").style.display="none";
+
+  var daysLeft=daysLeftFor(currentUser);
+  var justExpired=false;
+  if(currentUser.hasSub && !currentUser.subForever && daysLeft<=0){
+    // Subscription has run out — expire it
+    currentUser.hasSub=false;
+    currentUser.subExpiry=null;
+    justExpired=true;
+    notice.style.display="flex";
+    notice.style.background="rgba(255,90,90,.1)";
+    notice.style.border="1px solid rgba(255,90,90,.3)";
+    notice.style.color="#ff8a8a";
+    notice.innerHTML=BELL_SVG+"Your subscription has expired. Renew your access so you don’t lose features.";
+  }
+
+  if(currentUser.hasSub){
+    setSub(currentUser.subForever?"Forever":(daysLeft+" "+dayWord(daysLeft)+" left"),currentUser.subLabel+" — active","Active","green");
+    if(!currentUser.subForever && daysLeft<=3){
+      notice.style.display="flex";
+      notice.style.background="rgba(255,190,60,.1)";
+      notice.style.border="1px solid rgba(255,190,60,.3)";
+      notice.style.color="#ffcf6b";
+      notice.innerHTML=BELL_SVG+"Your subscription expires in "+daysLeft+" "+dayWord(daysLeft)+". Don’t forget to renew.";
+    } else {
+      notice.style.display="none";
+    }
+  } else {
+    setSub("Free","Not activated","Inactive","");
+    if(!justExpired) notice.style.display="none";
+  }
+  renderSubManage();
+}
+
+function grantSubscription(user,days,label){
+  if(days>=999999){
+    user.subForever=true;
+    user.subExpiry=null;
+  } else {
+    var base=(user.hasSub && !user.subForever && user.subExpiry && user.subExpiry>Date.now())?user.subExpiry:Date.now();
+    user.subExpiry=base+days*86400000;
+    user.subForever=false;
+  }
+  user.hasSub=true;
+  user.subLabel=label;
+}
+
+// ── KEY ACTIVATION ──
+async function activateKey(){
+  var inputEl=document.getElementById("keyInput"), msgEl=document.getElementById("keyMsg"), btn=document.getElementById("keyBtn");
+  if(!inputEl||!msgEl) return;
+  var raw=inputEl.value.trim().toUpperCase();
+  if(!raw){msgEl.textContent="Enter a key";msgEl.style.color="#ff6b6b";msgEl.style.display="block";return;}
+  if(btn) btn.disabled=true;
+  var d;
+  try{
+    d=await api("activate",{key:raw});
+  }catch(txErr){
+    if(btn) btn.disabled=false;
+    msgEl.textContent=txErr.message||"Activation error, try again";
+    msgEl.style.color="#ff6b6b";msgEl.style.display="block";
+    return;
+  }
+  if(btn) btn.disabled=false;
+  inputEl.value="";
+  currentUser=Object.assign(currentUser||{}, d.user);
+  refreshProfile();
+  var msg;
+  if(d.type==="hwid") msg=CHECK_SVG+"HWID reset successfully!";
+  else if(d.type==="dev") msg=CHECK_SVG+"Developer access activated!";
+  else if(d.type==="betarole") msg=CHECK_SVG+"Beta tester status activated!";
+  else if(d.type==="betasub") msg=CHECK_SVG+"Beta subscription activated!";
+  else if(d.type==="sub") msg=CHECK_SVG+"Subscription activated: "+escHtml(d.label)+"!";
+  else msg=CHECK_SVG+"Key activated!";
+  msgEl.innerHTML=msg;msgEl.style.color="#4dff9b";msgEl.style.display="block";
+  showToast(CHECK_SVG+(d.type==="hwid"?"HWID reset":"Key activated"),"ok");
+}
+
+// ── DAILY PRIZE ──
+// The prize is rolled on the server (/api/prize/claim) — the client only draws the result.
+var PRIZE_COOLDOWN_MS=24*60*60*1000;
+var prizeInProgress=false;
+
+function openPrizeModal(){
+  if(!currentUser) return;
+  var now=Date.now();
+  var remain=isDevUser(currentUser)?0:PRIZE_COOLDOWN_MS-(now-(currentUser.lastPrizeClaim||0));
+  document.getElementById("prizeModal").style.display="flex";
+  document.getElementById("prizeResult").style.display="none";
+  document.getElementById("prizeCooldown").style.display="none";
+  var cardsWrap=document.getElementById("prizeCards");
+  cardsWrap.innerHTML="";
+  prizeInProgress=false;
+
+  if(remain>0){
+    var h=Math.floor(remain/3600000), m=Math.floor((remain%3600000)/60000);
+    document.getElementById("prizeCooldown").style.display="block";
+    document.getElementById("prizeCooldown").textContent="The next prize will be available in "+h+"h "+m+" min.";
+    for(var i=0;i<6;i++){
+      var c=document.createElement("div");
+      c.className="prize-card disabled";
+      c.innerHTML=CARD_BACK_SVG;
+      cardsWrap.appendChild(c);
+    }
+    return;
+  }
+
+  for(var j=0;j<6;j++){
+    (function(idx){
+      var c=document.createElement("div");
+      c.className="prize-card";
+      c.innerHTML=CARD_BACK_SVG;
+      c.onclick=function(){ if(!prizeInProgress) revealPrize(c); };
+      cardsWrap.appendChild(c);
+    })(j);
+  }
+}
+
+function closePrizeModal(){document.getElementById("prizeModal").style.display="none";}
+
+async function revealPrize(cardEl){
+  prizeInProgress=true;
+  document.querySelectorAll("#prizeCards .prize-card").forEach(function(c){c.classList.add("disabled");});
+  var res=null, errMsg="";
+  try{ res=await api("prize/claim",{}); }catch(e){ errMsg=e.message||"Prize error, try again"; }
+  var type=(res && res.type)?res.type:"nothing";
+  cardEl.classList.remove("disabled");
+  cardEl.classList.add("revealed");
+  cardEl.innerHTML=prizeIconSVG(type);
+  if(!res){
+    var resEl=document.getElementById("prizeResult");
+    resEl.style.display="block";resEl.style.color="#ff6b6b";resEl.textContent=errMsg;
+    prizeInProgress=false;
+    return;
+  }
+  if(res.user) currentUser=Object.assign({},res.user);
+  applyPrize({type:type}, res.code);
+  launchConfetti();
+}
+
+var CARD_BACK_SVG='<svg viewBox="0 0 24 24" fill="none" width="26" height="26"><rect x="3" y="3" width="18" height="18" rx="5.5" stroke="#a789ff" stroke-width="2.5" opacity=".6"/><path d="M12 8v4M12 15.5v.1" stroke="#a789ff" stroke-width="2.7" stroke-linecap="round"/></svg>';
+
+var PRIZE_ICONS={
+  promo30:'<svg viewBox="0 0 24 24" fill="none" width="26" height="26"><path d="M12.5 3.5H20v7.5L10.5 21 3 13.5 12.5 3.5Z" stroke="#ffcf6b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.9" fill="#ffcf6b"/></svg>',
+  nothing:'<svg viewBox="0 0 24 24" fill="none" width="26" height="26"><path d="M6 6l12 12M18 6L6 18" stroke="rgba(255,255,255,.4)" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  day1:'<svg viewBox="0 0 24 24" fill="none" width="26" height="26"><circle cx="11" cy="12" r="8" stroke="#ffcf6b" stroke-width="2.5"/><path d="M11 8v4l3 2" stroke="#ffcf6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 6v4h-4" stroke="#ffcf6b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sub7:'<svg viewBox="0 0 24 24" fill="none" width="26" height="26"><rect x="3.5" y="5" width="17" height="15" rx="4" stroke="#ffcf6b" stroke-width="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="#ffcf6b" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  forever:'<svg viewBox="0 0 24 24" fill="none" width="26" height="26"><path d="M7 9a3.5 3.5 0 0 0 0 7c1.8 0 3-1.3 5-4.5C13.9 8.3 15.2 9 17 9a3.5 3.5 0 1 1 0 7c-1.8 0-3-.7-5-4" stroke="#ffcf6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  beta:'<svg viewBox="0 0 24 24" fill="none" width="26" height="26"><path d="M9.5 3.5h5M10 4v5.5L5.5 18a1.8 1.8 0 0 0 1.6 2.6h9.8a1.8 1.8 0 0 0 1.6-2.6L14 9.5V4" stroke="#ffcf6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 15h9" stroke="#ffcf6b" stroke-width="2.2" stroke-linecap="round"/></svg>'
+};
+function prizeIconSVG(type){ return PRIZE_ICONS[type]||PRIZE_ICONS.nothing; }
+
+function applyPrize(prize, code){
+  var resEl=document.getElementById("prizeResult");
+  resEl.style.display="block";
+  if(prize.type==="nothing"){
+    resEl.style.color="rgba(255,255,255,.5)";
+    resEl.textContent="Alas, it’s empty this time. Try again tomorrow!";
+    return;
+  }
+  if(prize.type==="promo30"){
+    resEl.style.color="#ffcf6b";
+    resEl.textContent="Promo code for -30%: "+(code||"")+" (save it for payment)";
+  } else if(prize.type==="day1"){
+    resEl.style.color="#ffcf6b";
+    resEl.textContent="+1 day of subscription granted!";
+  } else if(prize.type==="sub7"){
+    resEl.style.color="#ffcf6b";
+    resEl.textContent="A 7-day subscription has been granted!";
+  } else if(prize.type==="forever"){
+    resEl.style.color="#ffcf6b";
+    resEl.textContent="Jackpot! Forever subscription activated!";
+  } else if(prize.type==="beta"){
+    resEl.style.color="#ffcf6b";
+    resEl.textContent="Incredible luck! Access to the private beta test is open.";
+  }
+  refreshProfile();
+}
+
+// ── PRICING / PLANS (backend-driven) ──
+var STATIC_SHOP={"plans":[{"id":"30d","name":"30 Days","price":300,"days":30,"label":"30 days","perDay":10,"savePct":0,"recommended":false},{"id":"1y","name":"1 Year","price":500,"days":365,"label":"1 year","perDay":1.4,"savePct":86,"recommended":true},{"id":"lifetime","name":"Lifetime","price":800,"days":999999,"label":"Lifetime","perDay":1,"savePct":90,"recommended":false}],"methods":[{"id":"funpay","name":"FunPay","short":"FunPay","available":true,"sub":"Buy a plan lot on the FunPay store","url":"https://funpay.com/users/14195574/","linkLabel":"Open FunPay store","steps":["Open the seller store on FunPay with the button below.","Find the lot “{PLAN}” ({AMOUNT}) and pay for it.","In the chat with the seller, write your Ethereal username ({USER}) and order number {ORDER}.","Once the seller confirms everything, come back and press “I’ve paid” — the order goes to review and the plan is added after confirmation."]},{"id":"ton","name":"Resseler [TON]","short":"TON","available":true,"sub":"Pay with TON through the Telegram reseller","url":"https://t.me/@CursedHeaven","linkLabel":"Open Telegram reseller","steps":["Write to the reseller on Telegram: @CursedHeaven (button below).","Say which plan you need — {PLAN} ({AMOUNT}) — and pay with TON.","Send your Ethereal username ({USER}) and order number {ORDER} in the chat.","After the reseller confirms the payment, press “I’ve paid” — the order goes to review and the plan is added after confirmation."]},{"id":"stars","name":"Telegram Stars","short":"Stars","available":true,"sub":"Pay with Telegram Stars in direct messages","url":"https://t.me/@CursedHeaven","linkLabel":"Open Telegram","steps":["Write to us on Telegram: @CursedHeaven (button below).","Order the plan “{PLAN}” ({AMOUNT}) and pay with Telegram Stars.","Send your Ethereal username ({USER}) and order number {ORDER}.","We confirm the payment — press “I’ve paid” here; the order goes to review and the plan is added after confirmation."]},{"id":"card","name":"Card","short":"Card","available":false,"sub":"Temporarily unavailable, choose another method","url":"","linkLabel":"","steps":[]}]};
+var SHOPDATA={plans:[],methods:[]};
+var PLAN_ICONS={
+  check:'<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.5"/><path d="M5.8 9.2l2.2 2.2 4.2-4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  clock:'<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.5"/><path d="M9 5.5V9l2.4 1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bolt:'<svg viewBox="0 0 18 18" fill="none"><path d="M9.8 1.8L3.8 10h4.4l-1 6.2L13.8 8H9.4l.4-6.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+};
+function planAccessText(p){
+  if(p.days>=999999) return "Includes lifetime access to the client";
+  return "Includes "+p.days+" days of access to the client";
+}
+function methodChips(){
+  return (SHOPDATA.methods||[]).filter(function(m){return m.available!==false;}).map(function(m){return "<span>"+(m.short||m.name)+"</span>";}).join("");
+}
+function renderPlans(){
+  var grid=document.getElementById("plansGrid");
+  if(!grid) return;
+  if(!SHOPDATA.plans || !SHOPDATA.plans.length){
+    grid.innerHTML='<div style="color:var(--text-500);font-size:13px;padding:16px 0;">Could not load plans — please refresh the page.</div>';
+    return;
+  }
+  grid.innerHTML=SHOPDATA.plans.map(function(p,idx){
+    var perDay=(p.days>=999999?1:p.perDay)+"₽ per day";
+    return '<div class="plan-card'+(p.recommended?" recommended":"")+'">'+
+      (p.recommended?'<span class="plan-badge">Recommended</span>':'')+
+      '<div class="plan-img plan-img-'+(idx%3+1)+'"></div>'+
+      '<div class="plan-title">'+
+        '<div class="plan-name"><div class="plan-time">'+p.name+'</div><div class="plan-sub">Ethereal subscription</div></div>'+
+        '<div class="plan-cost">'+
+          '<div class="plan-perday"><span>'+perDay+'</span>'+(p.savePct>0?'<span class="plan-save">Save '+p.savePct+'%</span>':'')+'</div>'+
+          '<div class="plan-price">'+p.price+'₽</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="plan-hr"></div>'+
+      '<div class="plan-adv">'+
+        '<div class="plan-adv-item">'+PLAN_ICONS.check+'<span>Adds this plan to your Ethereal account</span></div>'+
+        '<div class="plan-adv-item">'+PLAN_ICONS.clock+'<span>'+planAccessText(p)+'</span></div>'+
+        '<div class="plan-adv-item">'+PLAN_ICONS.bolt+'<span>Activated after payment confirmation (or with a subscription key)</span></div>'+
+      '</div>'+
+      '<div class="plan-methods">'+methodChips()+'</div><div class="plan-buy"><button class="plan-btn" onclick="openCheckout(\''+p.id+'\')">Get '+p.name+'</button></div>'+
+    '</div>';
+  }).join("");
+}
+async function loadShop(){
+  if(PAGES_STATIC){ SHOPDATA=STATIC_SHOP; renderPlans(); return; }
+  try{ SHOPDATA=await api("shop"); }catch(e){ SHOPDATA={plans:[],methods:[]}; }
+  renderPlans();
+}
+
+// ── CHECKOUT ──
+var buyData={price:0,basePrice:0,name:"",method:"",promoApplied:false,planId:"",promoCode:"",orderId:""};
+
+function openCheckout(planId){
+  var plan=(SHOPDATA.plans||[]).filter(function(p){return p.id===planId;})[0];
+  if(!plan) return;
+  if(!currentUser){ showToast("Log in to buy a plan","err"); openModal("login"); return; }
+  buyData={price:plan.price,basePrice:plan.price,name:plan.name,method:"",promoApplied:false,planId:plan.id,promoCode:""};
+  document.getElementById("buyProductName").textContent=plan.name;
+  document.getElementById("buyPriceFinal").textContent=plan.price+" ₽";
+  document.getElementById("buyPromoInput").value="";
+  document.getElementById("buyPromoOk").style.display="none";
+  document.getElementById("buyPromoErr").style.display="none";
+  buyData.orderId="";
+  buyData.method="";
+  renderMethodList();
+  document.getElementById("buyEmail").value=(currentUser&&currentUser.email)||"";
+  document.getElementById("checkoutMain").style.display="block";
+  document.getElementById("checkoutSteps").style.display="none";
+  document.getElementById("checkoutDoneEl").style.display="none";
+  document.getElementById("buyConfirmBtn").disabled=true;
+  document.getElementById("buyConfirmBtn").textContent="Continue with payment — "+plan.price+" ₽";
+  document.getElementById("buyModal").style.display="flex";
+}
+function closeBuyModal(){
+  document.getElementById("buyModal").style.display="none";
+  if(buyData.orderId){
+    var id=buyData.orderId;
+    buyData.orderId="";
+    api("orders/"+id+"/cancel",{}).catch(function(){});
+  }
+}
+
+async function applyPromo(){
+  var code=document.getElementById("buyPromoInput").value.trim().toUpperCase();
+  var ok=document.getElementById("buyPromoOk"),err=document.getElementById("buyPromoErr");
+  ok.style.display="none";err.style.display="none";
+  if(buyData.promoApplied){err.textContent="Promo code already applied";err.style.display="block";return;}
+  if(!code){err.textContent="Invalid promo code";err.style.display="block";return;}
+  try{
+    var d=await api("promo",{code:code,planId:buyData.planId});
+    buyData.price=d.amount;buyData.promoApplied=true;buyData.promoCode=code;
+    document.getElementById("buyPriceFinal").textContent=d.amount+" ₽";
+    document.getElementById("buyConfirmBtn").textContent="Continue with payment — "+d.amount+" ₽";
+    ok.innerHTML=CHECK_SVG+"Discount "+(Math.round(d.discount*1000)/10)+"% applied";ok.style.display="block";
+  }catch(e){
+    err.textContent=e.message||"Invalid promo code";err.style.display="block";
+  }
+}
+
+function renderMethodList(){
+  var wrap=document.getElementById("payMethodList");
+  if(!wrap) return;
+  wrap.innerHTML="";
+  (SHOPDATA.methods||[]).forEach(function(m){
+    var selected=buyData.method===m.id, off=m.available===false;
+    var el=document.createElement("button");
+    el.type="button";
+    el.className="pay-opt"+(selected?" sel":"")+(off?" off":"");
+    el.innerHTML='<span class="pay-opt-radio"></span><span class="pay-opt-txt"><span class="pay-opt-name">'+m.name+'</span><span class="pay-opt-sub">'+(m.sub||"")+'</span></span>'+(off?'<span class="pay-opt-tag">Unavailable</span>':'');
+    el.onclick=function(){
+      if(off){ showToast("Temporarily unavailable, choose another method","err"); return; }
+      selectMethod(m.id);
+    };
+    wrap.appendChild(el);
+  });
+}
+function selectMethod(id){
+  buyData.method=id;
+  renderMethodList();
+  var btn=document.getElementById("buyConfirmBtn");
+  if(btn) btn.disabled=false;
+}
+async function confirmBuy(){
+  if(!currentUser){ openModal("login"); return; }
+  if(!buyData.method){ showToast("Choose a payment method","err"); return; }
+  var btn=document.getElementById("buyConfirmBtn");
+  btn.disabled=true;
+  try{
+    var o=await api("orders",{planId:buyData.planId,method:buyData.method,email:(document.getElementById("buyEmail").value||"").trim(),promoCode:(buyData.promoCode||"")});
+    buyData.orderId=o.order.id;
+    showSteps(o.order);
+  }catch(e){
+    btn.disabled=false;
+    showToast(e.message||"Payment error","err");
+  }
+}
+function showSteps(order){
+  var m=(SHOPDATA.methods||[]).filter(function(x){return x.id===order.method;})[0]||{};
+  document.getElementById("checkoutMain").style.display="none";
+  document.getElementById("checkoutSteps").style.display="flex";
+  document.getElementById("stepsSub").innerHTML="Order <b>#"+order.id+"</b> — "+order.planName+" · "+order.amount+" ₽ via "+order.methodName;
+  document.getElementById("stepsList").innerHTML=(m.steps||[]).map(function(t){
+    return "<li>"+String(t).replace(/\{PLAN\}/g,order.planName).replace(/\{AMOUNT\}/g,order.amount+" ₽").replace(/\{ORDER\}/g,"#"+order.id).replace(/\{USER\}/g,currentUser?currentUser.username:"")+"</li>";
+  }).join("");
+  var link=document.getElementById("stepsLink");
+  link.textContent=m.linkLabel||"Open payment";
+  link.href=m.url||"#";
+  link.style.display=m.url?"flex":"none";
+  var pd=document.getElementById("paidBtn");
+  pd.disabled=false;
+}
+async function paidNow(){
+  if(!buyData.orderId) return;
+  var pd=document.getElementById("paidBtn");
+  pd.disabled=true;
+  try{
+    var paid=await api("orders/"+buyData.orderId+"/pay",{});
+    if(paid.user) currentUser=Object.assign({},paid.user);
+    buyData.orderId="";
+    document.getElementById("checkoutSteps").style.display="none";
+    document.getElementById("checkoutDoneEl").style.display="block";
+    document.getElementById("checkoutDoneText").textContent="Thank you! Order #"+paid.order.id+" ("+paid.order.planName+") is awaiting confirmation. Our team verifies the payment and the plan appears on your account after confirmation.";
+    refreshProfile();
+    showToast(CHECK_SVG+"Payment marked as sent — awaiting confirmation","ok");
+  }catch(e){
+    pd.disabled=false;
+    showToast(e.message||"Confirmation error","err");
+  }
+}
+function goPricing(){
+  goShop();
+  setTimeout(function(){ scrollTo0("pricing"); },80);
+}
+
+async function cancelSubscription(){
+  if(!currentUser) return;
+  if(!confirm("Cancel your subscription? You will lose access immediately.")) return;
+  try{
+    var d=await api("subscription/cancel",{});
+    currentUser=Object.assign({},d.user);
+    refreshProfile();
+    showToast("Subscription canceled","ok");
+  }catch(e){
+    showToast(e.message||"Error","err");
+  }
+}
+
+// ── NAVIGATION ──// ── NAVIGATION ──
+function goProfile(){
+  if(!currentUser){openModal("login");return;}
+  refreshProfile();
+  document.getElementById("shopPage").classList.remove("active");
+  document.getElementById("profilePage").classList.add("active");
+  window.scrollTo(0,0);
+}
+function goShop(){
+  document.getElementById("profilePage").classList.remove("active");
+  document.getElementById("shopPage").classList.add("active");
+  window.scrollTo(0,0);
+}
+
+// ── TOAST ──
+var toastTimer=null;
+function showToast(msg,type){
+  var t=document.getElementById("toast");
+  t.innerHTML=msg;
+  t.className=type;
+  t.style.display="block";t.style.opacity="1";
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){
+    t.style.opacity="0";
+    setTimeout(function(){t.style.display="none";},500);
+  },4000);
+}
+
+// ── SESSION (own backend; token kept in localStorage) ──
+function applySession(user){
+  if(user.banned){
+    setSessionToken("");
+    currentUser=null;
+    setLoggedOut();
+    showToast("Account blocked. Contact support.","err");
+    return;
+  }
+  currentUser=Object.assign({}, user);
+  document.getElementById("navAuth").style.display="none";
+  document.getElementById("navProfile").style.display="flex";
+  document.getElementById("navUsername2").textContent=currentUser.username;
+  document.getElementById("authGate").style.display="none";
+  refreshDownloadGate();
+  refreshProfile();
+}
+function setLoggedOut(){
+  document.getElementById("navAuth").style.display="flex";
+  document.getElementById("navProfile").style.display="none";
+  document.getElementById("authGate").style.display="block";
+  refreshDownloadGate();
+}
+(async function bootSession(){
+  if(!authToken){ setLoggedOut(); return; }
+  try{
+    var d=await api("me");
+    applySession(d.user);
+  }catch(e){
+    setSessionToken("");
+    setLoggedOut();
+    if(e.code===403) showToast("Account blocked. Contact support.","err");
+  }
+})();
+
+// Init
+document.getElementById("authGate").style.display="block";
+refreshDownloadGate();
+loadShop();
+
+// ── EXPOSE FOR INLINE onclick/onkeydown HANDLERS ──
+Object.assign(window, {
+  activateKey, applyPromo, cancelSubscription, closeAdminPanel, closeBuyModal, closeModal, closePrizeModal,
+  confirmBuy, goPricing, goProfile, goShop, login, logout, openAdminPanel, openCheckout, openModal, openPrizeModal, paidNow, selectMethod,
+  register, scrollTo0, showToast, switchForm, togglePass, tryDownload,
+  adminGrant, adminRevoke, adminBan, adminUnban,
+  adminTab, adminSubmitKey, adminCancelEdit, adminKeyAction, adminStartEdit, adminOrderAction, akTypeChange, admCopy
+});
+</script>
+
+</body>
+</html>
